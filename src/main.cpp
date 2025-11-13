@@ -6,37 +6,28 @@
 
 #include <shaders/color_vert_glsl.h>
 #include <shaders/color_frag_glsl.h>
+#include <shaders/axis_frag_glsl.h>
+#include <shaders/axis_vert_glsl.h>
 
 #include <limits>
 
+#include "Mesh_Assimp.h"
 #include "types.h"
 #include "window.h"
 #include "mesh.h"
 #include "camera/camera.h"
-
+#include "terrain/terrain.h"
+#include "objects/axis.h"
 const u32 WIDTH = 912, HEIGHT = 628;
-
-const vec3 vertices[8] = {
-    vec3(-0.5f, -0.5f, -1.0f),
-    vec3( 0.5f, -0.5f, -1.0f),
-    vec3( 0.5f,  0.5f, -1.0f),
-    vec3(-0.5f,  0.5f, -0.5f),
-    vec3(-0.5f, -0.5f,  0.5f),
-    vec3( 0.5f, -0.5f,  0.5f),
-    vec3( 0.5f,  0.5f,  0.5f),
-    vec3(-0.5f,  0.5f,  0.5f)
-};
-const u32 indices[] = {
-    0, 1, 2,
-    3, 4, 5
-};
 
 class MainWindow : public ppgso::Window {
 private:
     f32 dt = 0;
-    static MeshBuffers mb;
+    TerrainMesh terrain;
     Camera camera;
+    Axis axis;
     ppgso::Shader program = {color_vert_glsl, color_frag_glsl};
+    ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
 public:
     MainWindow() : 
         Window{"UWater", WIDTH, HEIGHT},
@@ -45,10 +36,12 @@ public:
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
         glfwSetWindowUserPointer(window, &camera);
         glfwSetCursorPosCallback(window, on_mouse_move);
+
         static bool initialized = false;
         if (!initialized) {
             printf("Initialized\n");
-            mb = MeshBuffers::create(vertices, sizeof(vertices), indices, sizeof(indices));
+            static const std::vector<AttribLayout> layout = {
+                (AttribLayout){0, 3, GL_FLOAT, GL_FALSE, (GLsizei)0, (size_t)0}};
             initialized = true;
         }
     }
@@ -79,23 +72,27 @@ public:
 
         glClearColor(.1f,.1f,.1f,1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        // glEnable(GL_DEPTH_TEST);
-        // glDepthFunc(GL_LESS);
+        glEnable(GL_DEPTH_TEST);
+        glDepthFunc(GL_LESS);
 
         program.use();
-        program.setUniform("OverallColor", (glm::vec3){1, 0, 0});
-        program.setUniform("ModelMatrix", glm::mat4(1));
+        program.setUniform("OverallColor", vec3(1, 1, 1));
+        program.setUniform("ModelMatrix", mat4(1));
         program.setUniform("ViewMatrix", camera.viewMatrix);
         program.setUniform("ProjectionMatrix", camera.projectionMatrix);
-        glBindVertexArray(mb.vao);
-        glDrawElements(GL_TRIANGLES, sizeof(indices) / sizeof(u32), GL_UNSIGNED_INT, 0);        
+        terrain.render();
+
+        axis_shader.use();
+        axis_shader.setUniform("ViewMatrix", camera.viewMatrix);
+        axis_shader.setUniform("ProjectionMatrix", camera.projectionMatrix);
+        axis_shader.setUniform("ModelMatrix", mat4(1));
+        axis.render();
     }
 private:
     void onKey(i32 key, i32 scanCode, i32 action, i32 mods) override {
         camera.keyboard[key] = action;
     }
 };
-MeshBuffers MainWindow::mb = {0, 0, 0};
 
 i32 main() {
     assert(sizeof(glm::vec3) == 12);

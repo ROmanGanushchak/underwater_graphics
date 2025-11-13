@@ -1,13 +1,5 @@
-# This CMake script is designed for CLion IDE and QTCreator projects on Windows
-# It should find bundled binary dependencies automatically when using MinGW compiler
-# On Linux and Mac the dependencies (glm, glew, glfw) need to be installed manually
-
 cmake_minimum_required(VERSION 3.5)
 project(ppgso CXX)
-
-#
-# CONFIGURATION
-#
 
 # Basic CMake settings
 set(CMAKE_INSTALL_PREFIX ${CMAKE_CURRENT_SOURCE_DIR}/_install)
@@ -96,6 +88,7 @@ set(PPGSO_SHADER_SRC
         shader/convolution_vert.glsl shader/convolution_frag.glsl
         shader/diffuse_vert.glsl shader/diffuse_frag.glsl
         shader/texture_vert.glsl shader/texture_frag.glsl
+        shader/axis_frag.glsl shader/axis_vert.glsl
         )
 add_resources(shaders ${PPGSO_SHADER_SRC})
 
@@ -126,10 +119,28 @@ else ()
   )
 endif ()
 
+add_library(external INTERFACE)
+target_include_directories(external INTERFACE
+    ${CMAKE_SOURCE_DIR}/external
+)
+
+set(SRC_SOURCES STATIC
+  src/terrain/terrain.cpp
+)
+add_library(src STATIC 
+    ${SRC_SOURCES}
+)
+target_include_directories(src PUBLIC
+    ${CMAKE_SOURCE_DIR}
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/external
+    ${GLM_INCLUDE_DIRS}
+)
+target_compile_definitions(src PUBLIC -DGLM_FORCE_RADIANS -DGLEW_STATIC)
+
 # Make sure GLM uses radians and GLEW is a static library
 target_compile_definitions(ppgso PUBLIC -DGLM_FORCE_RADIANS -DGLEW_STATIC)
 
-# Edit by: Samuel Zaprazny
 # Linking assimp library
 if (ASSIMP_FOUND)
     # Link to GLFW, GLEW. OpenGL and ASSIMP
@@ -145,6 +156,8 @@ endif ()
 # Pass on include directories
 target_include_directories(ppgso PUBLIC
         ppgso
+        external
+        src
         ${GLFW_INCLUDE_DIRS}
         ${GLEW_INCLUDE_DIRS}
         ${GLM_INCLUDE_DIRS}
@@ -158,7 +171,7 @@ target_include_directories(ppgso PUBLIC
 #
 
 add_executable(underwater src/main.cpp)
-target_link_libraries(underwater ppgso shaders)
+target_link_libraries(underwater ppgso shaders src)
 install(TARGETS underwater DESTINATION .)
 add_custom_command(TARGET underwater POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/resources/ ${CMAKE_CURRENT_BINARY_DIR})
 
