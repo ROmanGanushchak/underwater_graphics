@@ -8,3 +8,4 @@ data/task*
 *.exe
 build/
 .cache
+compile
