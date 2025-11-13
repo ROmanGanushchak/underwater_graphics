@@ -1,0 +1,10 @@
+.*
+!.gitignore
+_*
+cmake-build*
+src/playground/playground.cpp
+data/raw*
+data/task*
+*.exe
+build/
+.cache

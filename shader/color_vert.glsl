@@ -14,7 +14,7 @@ out vec3 vertexColor;
 void main() {
   // Pass on the color to the fragment shader, this will be interpolated
   vertexColor = Color;
-
+  // vertexColor = vec3(1.0, 0.0, 0.0);
   // Calculate the final position on screen
   gl_Position = ProjectionMatrix * ViewMatrix * ModelMatrix * vec4(Position, 1.0);
 }
