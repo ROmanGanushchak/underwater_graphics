@@ -126,6 +126,7 @@ target_include_directories(external INTERFACE
 
 set(SRC_SOURCES STATIC
   src/terrain/terrain.cpp
+  src/camera/camera.cpp
 )
 add_library(src STATIC 
     ${SRC_SOURCES}
@@ -133,6 +134,7 @@ add_library(src STATIC
 target_include_directories(src PUBLIC
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/ppgso
     ${CMAKE_SOURCE_DIR}/external
     ${GLM_INCLUDE_DIRS}
 )

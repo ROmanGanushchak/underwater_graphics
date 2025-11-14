@@ -38,7 +38,6 @@ public:
     }
 
     ~TerrainMesh() {
-        printf("destry called\n");
         mb.destroy();
     }
 

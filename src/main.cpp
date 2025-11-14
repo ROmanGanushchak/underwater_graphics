@@ -1,3 +1,4 @@
+#include <memory>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -12,39 +13,37 @@
 
 #include <limits>
 
-#include "Mesh_Assimp.h"
 #include "types.h"
 #include "window.h"
 #include "mesh.h"
 #include "camera/camera.h"
+#include "camera/animated_camera.h"
 #include "terrain/terrain.h"
 #include "objects/axis.h"
 const u32 WIDTH = 912, HEIGHT = 628;
 
 class MainWindow : public ppgso::Window {
 private:
-    f32 dt = 0;
     TerrainMesh terrain;
-    Camera camera;
+    std::unique_ptr<Camera> camera;
     Axis axis;
     ppgso::Shader program = {color_vert_glsl, color_frag_glsl};
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
+    f32 dt = 0;
+    bool cursor_lock = true;
 public:
-    MainWindow() : 
-        Window{"UWater", WIDTH, HEIGHT},
-        camera()
+    MainWindow(std::vector<KeyFrame> frames) : 
+        Window{"UWater", WIDTH, HEIGHT} 
     {
-        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-        glfwSetWindowUserPointer(window, &camera);
+        if (frames.size())
+            camera = std::make_unique<AnimatedCamera>(frames);
+        else 
+            camera = std::make_unique<Camera>();
+        
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+        glfwSetWindowUserPointer(window, camera.get());
         glfwSetCursorPosCallback(window, on_mouse_move);
-
-        static bool initialized = false;
-        if (!initialized) {
-            printf("Initialized\n");
-            static const std::vector<AttribLayout> layout = {
-                (AttribLayout){0, 3, GL_FLOAT, GL_FALSE, (GLsizei)0, (size_t)0}};
-            initialized = true;
-        }
+        toggle_cursor();
     }
 
     static void on_mouse_move(GLFWwindow* window, f64 xpos, f64 ypos) {
@@ -68,9 +67,9 @@ public:
         dt = (f32)(cur_time - time);
         time = cur_time;
         
-        camera.handle_move(dt);
-        camera.update();
-
+        camera->handle_move(dt);
+        camera->update(dt);
+        
         glClearColor(.1f,.1f,.1f,1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
@@ -79,25 +78,51 @@ public:
         program.use();
         program.setUniform("OverallColor", vec3(1, 1, 1));
         program.setUniform("ModelMatrix", mat4(1));
-        program.setUniform("ViewMatrix", camera.viewMatrix);
-        program.setUniform("ProjectionMatrix", camera.projectionMatrix);
+        program.setUniform("ViewMatrix", camera->viewMatrix);
+        program.setUniform("ProjectionMatrix", camera->projectionMatrix);
         terrain.render();
 
         axis_shader.use();
-        axis_shader.setUniform("ViewMatrix", camera.viewMatrix);
-        axis_shader.setUniform("ProjectionMatrix", camera.projectionMatrix);
+        axis_shader.setUniform("ViewMatrix", camera->viewMatrix);
+        axis_shader.setUniform("ProjectionMatrix", camera->projectionMatrix);
         axis_shader.setUniform("ModelMatrix", mat4(1));
         axis.render();
     }
 private:
     void onKey(i32 key, i32 scanCode, i32 action, i32 mods) override {
-        camera.keyboard[key] = action;
+        camera->keyboard[key] = action;
+        if (key == GLFW_KEY_F1 && action == GLFW_PRESS) {
+            cursor_lock = !cursor_lock;
+            toggle_cursor();
+        }
+    }
+
+    void onRefresh() override {
+        i32 w, h;
+        glfwGetWindowSize(window, &w, &h);
+        glViewport(0, 0, w, h);
+        const auto none = Camera::PROJECTION_NONE;
+        camera->update_projection(none, (f32)w/h, none, none);
+        width = w;
+        height = h;
+    }
+
+    void toggle_cursor() {
+        glfwSetInputMode(window, GLFW_CURSOR,
+            cursor_lock ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
     }
 };
 
+const std::vector<KeyFrame> frames = {
+    KeyFrame(0, vec3(1, 0, 0), vec3(0, 0, 0)),
+    KeyFrame(1, vec3(2, 1, 1), vec3(0, 1, 0)),
+    KeyFrame(2, vec3(3, 2, 2), vec3(0, 1, 0)),
+    KeyFrame(3, vec3(4, 3, 4), vec3(0, 1, 0)),
+};
+
 i32 main() {
-    assert(sizeof(glm::vec3) == 12);
-    auto window = MainWindow{};
+    assert(sizeof(vec3) == 12);
+    MainWindow window(frames);
     while (window.pollEvents()) {}
     return EXIT_SUCCESS;
 }

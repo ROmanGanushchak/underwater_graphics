@@ -29,7 +29,6 @@ void generate(
             ); // returns in [-1, 1]
             f32 h = (n + 1) * max_height * 0.5f;
             tx.push_back(TerrainVertex(vec3(x, h, y)));
-            printf("%f\n", h);
             if (i < 1 || j < 1) continue;
             u32 t0 = (i-1) * cols + j-1;
             u32 t1 = t0 + 1;
