@@ -22,7 +22,6 @@ using vec3 = glm::vec3;
 using mat3 = glm::mat3;
 using mat4 = glm::mat4;
 
-
 #define IS_DEBUG 1
 #if IS_DEBUG
     /*if (sizeof(#__VA_ARGS__) > 1) \

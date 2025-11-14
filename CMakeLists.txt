@@ -89,6 +89,7 @@ set(PPGSO_SHADER_SRC
         shader/diffuse_vert.glsl shader/diffuse_frag.glsl
         shader/texture_vert.glsl shader/texture_frag.glsl
         shader/axis_frag.glsl shader/axis_vert.glsl
+        shader/first_uv_frag.glsl shader/first_uv_vert.glsl
         )
 add_resources(shaders ${PPGSO_SHADER_SRC})
 
@@ -127,6 +128,9 @@ target_include_directories(external INTERFACE
 set(SRC_SOURCES STATIC
   src/terrain/terrain.cpp
   src/camera/camera.cpp
+  src/mesh/model.cpp
+  src/mesh/texture.cpp
+  src/mesh/mesh.cpp
 )
 add_library(src STATIC 
     ${SRC_SOURCES}

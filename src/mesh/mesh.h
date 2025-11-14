@@ -1,0 +1,38 @@
+#pragma once
+#include <vector>
+#include <GL/glew.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <ppgso.h>
+#include "../types.h"
+#include "texture.h"
+// based on https://learnopengl.com/Model-Loading/Mesh
+
+struct Vertex {
+    vec3 pos;
+    vec3 norm;
+    vec2 uv;
+    Vertex(vec3 pos) : pos(pos), norm(0, 1, 0), uv(0, 0) {}
+    Vertex() {}
+};
+
+class Mesh {
+public:
+    std::vector<Vertex> vertices;
+    std::vector<u32> indices;
+    std::vector<Texture> textures;
+    u32 vao;
+
+    Mesh(std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<Texture> textures) {
+        this->vertices = vertices;
+        this->indices = indices;
+        this->textures = textures;
+
+        setup_mesh();
+    }
+
+    void render(ppgso::Shader &shader);
+private:
+    u32 vbo, ebo;
+    void setup_mesh();
+};

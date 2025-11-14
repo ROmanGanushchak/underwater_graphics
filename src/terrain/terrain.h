@@ -1,6 +1,6 @@
 #pragma once
 #include "../types.h"
-#include "../mesh.h"
+#include "../mesh/mesh_buffers.h"
 
 struct TerrainVertex {
     vec3 pos;

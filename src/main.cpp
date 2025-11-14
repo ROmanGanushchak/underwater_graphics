@@ -1,3 +1,4 @@
+#include <iostream>
 #include <memory>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
@@ -10,16 +11,21 @@
 #include <shaders/color_frag_glsl.h>
 #include <shaders/axis_frag_glsl.h>
 #include <shaders/axis_vert_glsl.h>
+#include <shaders/first_uv_frag_glsl.h>
+#include <shaders/first_uv_vert_glsl.h>
 
 #include <limits>
 
 #include "types.h"
 #include "window.h"
-#include "mesh.h"
+#include "mesh/model.h"
 #include "camera/camera.h"
 #include "camera/animated_camera.h"
 #include "terrain/terrain.h"
 #include "objects/axis.h"
+
+#include <filesystem>
+
 const u32 WIDTH = 912, HEIGHT = 628;
 
 class MainWindow : public ppgso::Window {
@@ -27,13 +33,16 @@ private:
     TerrainMesh terrain;
     std::unique_ptr<Camera> camera;
     Axis axis;
-    ppgso::Shader program = {color_vert_glsl, color_frag_glsl};
+    ppgso::Shader shader = {color_vert_glsl, color_frag_glsl};
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
+    ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
+    Model backpack;
     f32 dt = 0;
     bool cursor_lock = true;
 public:
     MainWindow(std::vector<KeyFrame> frames) : 
-        Window{"UWater", WIDTH, HEIGHT} 
+        Window{"UWater", WIDTH, HEIGHT},
+        backpack("backpack/backpack.obj")
     {
         if (frames.size())
             camera = std::make_unique<AnimatedCamera>(frames);
@@ -75,12 +84,18 @@ public:
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
-        program.use();
-        program.setUniform("OverallColor", vec3(1, 1, 1));
-        program.setUniform("ModelMatrix", mat4(1));
-        program.setUniform("ViewMatrix", camera->viewMatrix);
-        program.setUniform("ProjectionMatrix", camera->projectionMatrix);
+        shader.use();
+        shader.setUniform("OverallColor", vec3(1, 1, 1));
+        shader.setUniform("ModelMatrix", mat4(1));
+        shader.setUniform("ViewMatrix", camera->viewMatrix);
+        shader.setUniform("ProjectionMatrix", camera->projectionMatrix);
         terrain.render();
+
+        backpack_shader.use();
+        backpack_shader.setUniform("model", mat4(1));
+        backpack_shader.setUniform("view", camera->viewMatrix);
+        backpack_shader.setUniform("projection", camera->projectionMatrix);
+        backpack.render(backpack_shader);
 
         axis_shader.use();
         axis_shader.setUniform("ViewMatrix", camera->viewMatrix);
