@@ -12,7 +12,8 @@
 #include <algorithm>
 #include "camera.h"
 #include "../types.h"
-#include "glm/detail/func_common.hpp"
+#include <glm/glm.hpp>
+#include <glm/common.hpp>
 
 struct KeyFrame {
     vec3 pos;
