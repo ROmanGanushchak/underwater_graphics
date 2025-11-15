@@ -23,6 +23,8 @@
 #include "camera/animated_camera.h"
 #include "terrain/terrain.h"
 #include "objects/axis.h"
+#include "lights/light_source.h"
+#include "lights/light_system.h"
 
 #include <filesystem>
 
@@ -37,13 +39,18 @@ private:
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
     Model backpack;
+    LightSystem light_system;
     f32 dt = 0;
     bool cursor_lock = true;
 public:
     MainWindow(std::vector<KeyFrame> frames) : 
         Window{"UWater", WIDTH, HEIGHT},
-        backpack("backpack/backpack.obj")
+        backpack("backpack/backpack.obj"),
+        light_system()
     {
+        light_system.addLight({{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
+        light_system.addLight({{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
+
         if (frames.size())
             camera = std::make_unique<AnimatedCamera>(frames);
         else 
@@ -95,6 +102,9 @@ public:
         backpack_shader.setUniform("model", mat4(1));
         backpack_shader.setUniform("view", camera->viewMatrix);
         backpack_shader.setUniform("projection", camera->projectionMatrix);
+
+        light_system.apply(backpack_shader);
+
         backpack.render(backpack_shader);
 
         axis_shader.use();

@@ -131,6 +131,8 @@ set(SRC_SOURCES STATIC
   src/mesh/model.cpp
   src/mesh/texture.cpp
   src/mesh/mesh.cpp
+  src/lights/light_source.cpp
+  src/lights/light_system.cpp
 )
 add_library(src STATIC 
     ${SRC_SOURCES}
