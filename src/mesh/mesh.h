@@ -13,6 +13,7 @@ struct Vertex {
     vec3 norm;
     vec2 uv;
     Vertex(vec3 pos) : pos(pos), norm(0, 1, 0), uv(0, 0) {}
+    Vertex(vec3 pos, vec3 norm, vec2 uv) : pos(pos), norm(norm), uv(uv) {}
     Vertex() {}
 };
 
@@ -30,8 +31,9 @@ public:
 
         setup_mesh();
     }
+    Mesh() {} // creates unusable mesh, has to be reinisialized
 
-    void render(ppgso::Shader &shader);
+    void render(const ppgso::Shader &shader);
 private:
     u32 vbo, ebo;
     void setup_mesh();

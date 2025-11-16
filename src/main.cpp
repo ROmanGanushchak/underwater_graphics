@@ -1,4 +1,3 @@
-#include <iostream>
 #include <memory>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
@@ -24,8 +23,6 @@
 #include "terrain/terrain.h"
 #include "objects/axis.h"
 
-#include <filesystem>
-
 const u32 WIDTH = 912, HEIGHT = 628;
 
 class MainWindow : public ppgso::Window {
@@ -36,13 +33,13 @@ private:
     ppgso::Shader shader = {color_vert_glsl, color_frag_glsl};
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
-    Model backpack;
+    // Model backpack;
     f32 dt = 0;
     bool cursor_lock = true;
 public:
     MainWindow(std::vector<KeyFrame> frames) : 
-        Window{"UWater", WIDTH, HEIGHT},
-        backpack("backpack/backpack.obj")
+        Window{"UWater", WIDTH, HEIGHT}
+        //, backpack("backpack/backpack.obj")
     {
         if (frames.size())
             camera = std::make_unique<AnimatedCamera>(frames);
@@ -89,13 +86,13 @@ public:
         shader.setUniform("ModelMatrix", mat4(1));
         shader.setUniform("ViewMatrix", camera->viewMatrix);
         shader.setUniform("ProjectionMatrix", camera->projectionMatrix);
-        terrain.render();
 
         backpack_shader.use();
         backpack_shader.setUniform("model", mat4(1));
         backpack_shader.setUniform("view", camera->viewMatrix);
         backpack_shader.setUniform("projection", camera->projectionMatrix);
-        backpack.render(backpack_shader);
+        terrain.render(backpack_shader);
+        // backpack.render(backpack_shader);
 
         axis_shader.use();
         axis_shader.setUniform("ViewMatrix", camera->viewMatrix);
@@ -129,10 +126,10 @@ private:
 };
 
 const std::vector<KeyFrame> frames = {
-    KeyFrame(0, vec3(1, 0, 0), vec3(0, 0, 0)),
-    KeyFrame(1, vec3(2, 1, 1), vec3(0, 1, 0)),
-    KeyFrame(2, vec3(3, 2, 2), vec3(0, 1, 0)),
-    KeyFrame(3, vec3(4, 3, 4), vec3(0, 1, 0)),
+    // KeyFrame(0, vec3(1, 0, 0), vec3(0, 0, 0)),
+    // KeyFrame(1, vec3(2, 1, 1), vec3(0, 1, 0)),
+    // KeyFrame(2, vec3(3, 2, 2), vec3(0, 1, 0)),
+    // KeyFrame(3, vec3(4, 3, 4), vec3(0, 1, 0)),
 };
 
 i32 main() {
