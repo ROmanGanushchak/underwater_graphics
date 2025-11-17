@@ -21,9 +21,12 @@ public:
         generate(tx, idxs, freq, min, max, max_height, step);
         // printf("Number of terrain vertexes: %d, triangles: %d\n", tx.size(), idxs.size()/3);
         std::vector<Texture> textures;
-        Texture& t = Texture::mapper.get("underwater_sand.jpg"); // underwater_sand.jpg
-        t.type = TextureType::DIFFUSE;
-        textures.emplace_back(t);
+        Texture& t1 = Texture::mapper.get("underwater_sand.jpg");
+        t1.type = TextureType::DIFFUSE;
+        textures.emplace_back(t1);
+        Texture& t2 = Texture::mapper.get("seaside_rock.jpg");
+        t2.type = TextureType::DIFFUSE;
+        textures.emplace_back(t2);
 
         mesh = Mesh(std::move(tx), std::move(idxs), std::move(textures));
     }

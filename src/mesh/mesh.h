@@ -8,10 +8,12 @@
 #include "texture.h"
 // based on https://learnopengl.com/Model-Loading/Mesh
 
+// ToDo change design so vertexs might be different for different objects
 struct Vertex {
     vec3 pos;
     vec3 norm;
     vec2 uv;
+    f32 slope;
     Vertex(vec3 pos) : pos(pos), norm(0, 1, 0), uv(0, 0) {}
     Vertex(vec3 pos, vec3 norm, vec2 uv) : pos(pos), norm(norm), uv(uv) {}
     Vertex() {}
@@ -25,9 +27,9 @@ public:
     u32 vao;
 
     Mesh(std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<Texture> textures) {
-        this->vertices = vertices;
-        this->indices = indices;
-        this->textures = textures;
+        this->vertices = std::move(vertices);
+        this->indices = std::move(indices);
+        this->textures = std::move(textures);
 
         setup_mesh();
     }

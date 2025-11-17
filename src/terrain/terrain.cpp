@@ -15,7 +15,7 @@ f32 get_height(f32 x, f32 y, f32 max_height, f32 seed) {
     slope = (slope + 1.0f) * 0.5f;
     slope = pow(slope, 12.0f) * 40;
 
-    f32 n = region * 50 + detail * 1 + slope;
+    f32 n = region * 50 + slope;
     return n;
 }
 
@@ -43,8 +43,6 @@ void generate(
         }
     }
 
-
-
     for (u32 i=0; i<rows; i++) {
         f32 x = min+i*step;
         for (u32 j=0; j<cols; j++) {
@@ -63,23 +61,30 @@ void generate(
             u32 t3 = t2 + 1;
             // adding 2 traingles
             idxs.push_back(t0);
-            idxs.push_back(t2);
-            idxs.push_back(t1);
             idxs.push_back(t1);
             idxs.push_back(t2);
+
+            idxs.push_back(t1);
             idxs.push_back(t3);
+            idxs.push_back(t2);
         }
     }
 
     std::vector<vec3> acc(tx.size(), vec3(0));
     for (u32 i=0; i<idxs.size(); i+=3) {
         u32 i0 = idxs[i], i1 = idxs[i+1], i2 = idxs[i+2];
-        vec3 n = glm::normalize(glm::cross(tx[i1].pos - tx[i0].pos, tx[i2].pos - tx[i1].pos));
+        vec3 n = glm::normalize(glm::cross(
+            tx[i1].pos - tx[i0].pos,
+            tx[i2].pos - tx[i0].pos
+        ));
         acc[i0] += n;
         acc[i1] += n;
         acc[i2] += n;
     }
 
-    for (u32 i=0; i<acc.size(); i++)
-        tx[i].norm = glm::normalize(acc[i]);
+    for (u32 i=0; i<acc.size(); i++) {
+        vec3 n = tx[i].norm = glm::normalize(acc[i]);
+        f32 slope = glm::dot(n, vec3(0,1,0));
+        tx[i].slope = slope;
+    }
 }
