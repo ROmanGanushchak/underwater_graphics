@@ -3,15 +3,15 @@
 #include "ppgso/ppgso.h"
 #include "light_source.h"
 
-struct LightSystem {
-    private:
-        std::vector<LightSource> lights;
-    public:
-        LightSystem(){
-            lights = {};
-        }
+#include "directional_light.h"
+#include <unordered_map>
 
-        void addLight(LightSource light);
+class LightSystem {
+public:
+    std::unordered_map<i32, LightSource> light_map;
+    LightSystem(){}
 
-        void apply(ppgso::Shader &shader);
+    i32 add_light(const LightSource &light);
+
+    void apply(const ppgso::Shader &shader);
 };

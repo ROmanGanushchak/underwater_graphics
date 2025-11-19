@@ -25,6 +25,8 @@
 #include "objects/axis.h"
 #include "lights/light_source.h"
 #include "lights/light_system.h"
+#include "lights/directional_light.h"
+#include "lights/spot_light.h"
 
 #include <filesystem>
 
@@ -40,6 +42,7 @@ private:
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
     Model backpack;
     LightSystem light_system;
+    i32 cam_light_index;
     f32 dt = 0;
     bool cursor_lock = true;
 public:
@@ -48,8 +51,11 @@ public:
         backpack("backpack/backpack.obj"),
         light_system()
     {
-        light_system.addLight({{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
-        light_system.addLight({{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
+        //light_system.add_light(LightSource{{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
+        //light_system.add_light(LightSource{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
+        //light_system.add_light(DirectionalLight{vec3{0.0f},vec3{1.0f}, {-0.5f, -1.0f, -0.5f}, 1.0f, 5.0f});
+        cam_light_index = light_system.add_light(SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 1.0f, 30.0f});
+
 
         if (frames.size())
             camera = std::make_unique<AnimatedCamera>(frames);
@@ -85,7 +91,13 @@ public:
         
         camera->handle_move(dt);
         camera->update(dt);
+
+
+        // Make the main light follow the camera
+        light_system.light_map.at(cam_light_index).position = camera->position;
+        light_system.light_map.at(cam_light_index).set_direction(glm::normalize(camera->get_front()));
         
+
         glClearColor(.1f,.1f,.1f,1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);

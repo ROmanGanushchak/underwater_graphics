@@ -40,4 +40,6 @@ public:
     void update_projection(f32 _fov, f32 _ratio, f32 _near, f32 _far);
     void handle_rotate(f32 xoff, f32 yoff);
     void handle_move(f32 dt);
+
+    vec3 get_front() { return front; }
 };
