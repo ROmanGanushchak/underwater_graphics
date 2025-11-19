@@ -37,7 +37,7 @@ u32 texture_from_file(const char* path) {
     glGenTextures(1, &texture_id);
 
     i32 width, height, nr_components;
-    stbi_set_flip_vertically_on_load(true);
+    stbi_set_flip_vertically_on_load(false);
     std::cout << "Trying to load a pic\n";
     u8 *data = stbi_load(path, &width, &height, &nr_components, 0);
     std::cout << "Pic loaded\n";

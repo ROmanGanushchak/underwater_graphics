@@ -17,11 +17,11 @@
 
 #include "types.h"
 #include "window.h"
-#include "mesh/model.h"
 #include "camera/camera.h"
 #include "camera/animated_camera.h"
 #include "terrain/terrain.h"
 #include "objects/axis.h"
+#include "objects/cyclop.h"
 
 const u32 WIDTH = 912, HEIGHT = 628;
 
@@ -33,13 +33,12 @@ private:
     ppgso::Shader shader = {color_vert_glsl, color_frag_glsl};
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
-    // Model backpack;
+    Cyclop cyclop;
     f32 dt = 0;
     bool cursor_lock = true;
 public:
     MainWindow(std::vector<KeyFrame> frames) : 
         Window{"UWater", WIDTH, HEIGHT}
-        //, backpack("backpack/backpack.obj")
     {
         if (frames.size())
             camera = std::make_unique<AnimatedCamera>(frames);
@@ -76,7 +75,7 @@ public:
         camera->handle_move(dt);
         camera->update(dt);
         
-        glClearColor(.1f,.1f,.1f,1.0f);
+        glClearColor(1.0f,.1f,.1f,1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
@@ -92,7 +91,9 @@ public:
         backpack_shader.setUniform("view", camera->viewMatrix);
         backpack_shader.setUniform("projection", camera->projectionMatrix);
         terrain.render(backpack_shader);
+        cyclop.render(backpack_shader);
         // backpack.render(backpack_shader);
+        // tree1.render();
 
         axis_shader.use();
         axis_shader.setUniform("ViewMatrix", camera->viewMatrix);

@@ -13,7 +13,6 @@ struct Vertex {
     vec3 pos;
     vec3 norm;
     vec2 uv;
-    f32 slope;
     Vertex(vec3 pos) : pos(pos), norm(0, 1, 0), uv(0, 0) {}
     Vertex(vec3 pos, vec3 norm, vec2 uv) : pos(pos), norm(norm), uv(uv) {}
     Vertex() {}

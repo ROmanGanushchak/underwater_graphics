@@ -7,16 +7,16 @@ namespace {
 struct V { vec3 pos; vec3 color; };
 std::vector<V> verts = {
     // X axis (red)
-    {{-1, 0, 0}, {1, 0, 0}},   // negative X
-    {{ 1, 0, 0}, {1, 0, 0}},   // positive X
+    {{-1, 0, 0}, {1, 0, 0}},
+    {{ 1, 0, 0}, {1, 0, 0}},
 
     // Y axis (green)
-    {{0, -1, 0}, {0, 1, 0}},   // negative Y
-    {{0,  1, 0}, {0, 1, 0}},   // positive Y
+    {{0, -1, 0}, {0, 1, 0}},
+    {{0,  1, 0}, {0, 1, 0}},
 
     // Z axis (blue)
-    {{0, 0,-1}, {0, 0, 1}},    // negative Z
-    {{0, 0, 1}, {0, 0, 1}},    // positive Z
+    {{0, 0,-1}, {0, 0, 1}},
+    {{0, 0, 1}, {0, 0, 1}},
 };
 const std::vector<u32> idxs = {
     0,1,

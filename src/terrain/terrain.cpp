@@ -11,16 +11,16 @@ f32 get_height(f32 x, f32 y, f32 max_height, f32 seed) {
     f32 detail = stb_perlin_noise3(x * 0.2f,  y * 0.2f,  seed-1, 0, 0, 0);  // fast changes
     region = pow(region, 2);
     // sudden slopes
-    f32 slope = stb_perlin_noise3(x * 0.1f, y * 0.1f, seed-10, 0, 0, 0);
-    slope = (slope + 1.0f) * 0.5f;
-    slope = pow(slope, 12.0f) * 40;
+    // f32 slope = stb_perlin_noise3(x * 0.1f, y * 0.1f, seed-10, 0, 0, 0);
+    // slope = (slope + 1.0f) * 0.5f;
+    // slope = pow(slope, 12.0f) * 40;
 
-    f32 n = region * 50 + slope;
+    f32 n = region * 50 + detail; // + slope
     return n;
 }
 
 void generate(
-    std::vector<Vertex>& tx, 
+    std::vector<Vertex>& tx,
     std::vector<u32>& idxs,
     f32 freq, 
     f32 min, 
@@ -28,6 +28,7 @@ void generate(
     f32 max_height,
     f32 step
 ) {
+    f32 texture_size = 7;
     u32 cnt = (u32) ((f64)(max - min) / step);
     tx.clear(); 
     idxs.clear();
@@ -52,8 +53,8 @@ void generate(
             tx.push_back(Vertex(
                 vec3(x, h, y), 
                 vec3(0, 1, 0), 
-                vec2(x, y))
-            );
+                vec2(x/texture_size, y/texture_size)
+            ));
             if (i < 1 || j < 1) continue;
             u32 t0 = (i-1) * cols + j-1;
             u32 t1 = t0 + 1;
@@ -84,7 +85,7 @@ void generate(
 
     for (u32 i=0; i<acc.size(); i++) {
         vec3 n = tx[i].norm = glm::normalize(acc[i]);
-        f32 slope = glm::dot(n, vec3(0,1,0));
-        tx[i].slope = slope;
+        // f32 slope = glm::dot(n, vec3(0,1,0));
+        // tx[i].slope = slope;
     }
 }

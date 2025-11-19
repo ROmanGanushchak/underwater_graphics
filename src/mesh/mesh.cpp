@@ -10,8 +10,8 @@ void Mesh::render(const ppgso::Shader &shader) {
 
     for (u32 i = 0; i < textures.size(); i++) {
         glActiveTexture(GL_TEXTURE0 + i);
+        
         u32 number;
-
         switch (textures[i].type) {
         case TextureType::DIFFUSE:
             number = diffuse_nr++;
@@ -28,6 +28,8 @@ void Mesh::render(const ppgso::Shader &shader) {
         };
 
         std::string uniform_name = to_string(textures[i].type) + std::to_string(number);
+        shader.setUniform(uniform_name, i);
+
         u32 loc = glGetUniformLocation(shader.getProgram(), uniform_name.c_str());
         glUniform1i(loc, i);
 
@@ -60,9 +62,5 @@ void Mesh::setup_mesh() {
     glEnableVertexAttribArray(2);	
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, uv));
     
-    // new
-    glEnableVertexAttribArray(3);
-    glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, slope));
-
     glBindVertexArray(0);
 }

@@ -14,10 +14,10 @@ public:
     Model(const std::string &path, bool gamma = false) : gamma(gamma) {
         load_model(path);
     }
-    void render(ppgso::Shader &shader);
+    void render(const ppgso::Shader &shader);
 private:
     void load_model(const std::string &path);
-    void processNode(aiNode *node, const aiScene *scene);
-    Mesh process_mesh(aiMesh *mesh, const aiScene *scene);
+    void processNode(aiNode *node, const aiScene *scene, mat4 parent_transform);
+    Mesh process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform);
     std::vector<Texture> load_material_textures(aiMaterial *mat, aiTextureType type, TextureType cust_type);
 };
