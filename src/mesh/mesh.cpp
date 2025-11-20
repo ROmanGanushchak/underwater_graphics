@@ -1,9 +1,35 @@
+#include <cassert>
+#include <memory>
 #include <string>
 #include <shader.h>
 #include "mesh.h"
 
-void Mesh::render(const ppgso::Shader &shader) {
+void Vertex::setup_vertix_attributes() {
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE,
+        sizeof(Vertex), (void*)offsetof(Vertex, pos));
+
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE,
+        sizeof(Vertex), (void*)offsetof(Vertex, norm));
+
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE,
+        sizeof(Vertex), (void*)offsetof(Vertex, uv));
+}
+
+void Mesh::render(const ppgso::Shader& shader) const {
     shader.use();
+    bind_textures(shader);
+
+    glBindVertexArray(vao);
+    glDrawElements(GL_TRIANGLES, (u32)indices.size(), GL_UNSIGNED_INT, 0);
+
+    glBindVertexArray(0);
+    glActiveTexture(GL_TEXTURE0);
+}
+
+void Mesh::bind_textures(const ppgso::Shader& shader) const {
     u32 diffuse_nr = 1,
         specular_nr = 1,
         normal_nr = 1,
@@ -11,37 +37,27 @@ void Mesh::render(const ppgso::Shader &shader) {
 
     for (u32 i = 0; i < textures.size(); i++) {
         glActiveTexture(GL_TEXTURE0 + i);
-        
         u32 number;
         switch (textures[i].type) {
-        case TextureType::DIFFUSE:
+            case TextureType::DIFFUSE:
             number = diffuse_nr++;
             break;
-        case TextureType::SPECULAR:
+            case TextureType::SPECULAR:
             number = specular_nr++;
             break;
-        case TextureType::NORMAL:
+            case TextureType::NORMAL:
             number = normal_nr++;
             break;
-        case TextureType::HEIGHT:
+            case TextureType::HEIGHT:
             number = height_nr++;
             break;
         };
-
+        
         std::string uniform_name = to_string(textures[i].type) + std::to_string(number);
         shader.setUniform(uniform_name, i);
-
-        u32 loc = glGetUniformLocation(shader.getProgram(), uniform_name.c_str());
-        glUniform1i(loc, i);
-
+        
         glBindTexture(GL_TEXTURE_2D, textures[i].id);
     }
-
-    glBindVertexArray(vao);
-    glDrawElements(GL_TRIANGLES, (u32)indices.size(), GL_UNSIGNED_INT, 0);
-
-    glBindVertexArray(0);
-    glActiveTexture(GL_TEXTURE0);
 }
 
 void Mesh::setup_mesh() {
@@ -56,12 +72,23 @@ void Mesh::setup_mesh() {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices[0], GL_STATIC_DRAW);
 
-    glEnableVertexAttribArray(0);	
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, pos));
-    glEnableVertexAttribArray(1);	
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, norm));
-    glEnableVertexAttribArray(2);	
-    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, uv));
+    Vertex::setup_vertix_attributes();
     
     glBindVertexArray(0);
+}
+
+
+Mesh* MeshMapper::get(const std::string& id) {
+    auto it = mapper.find(id);
+    if (it != mapper.end())
+        return it->second.get();
+    return nullptr;
+}
+
+void MeshMapper::set(const std::string& id, std::unique_ptr<Mesh> mesh) {
+    mapper[id] = std::move(mesh);
+}
+
+void MeshMapper::clean_up() {
+    mapper.clear();
 }

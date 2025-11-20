@@ -79,10 +79,10 @@ void Model::processNode(aiNode *node, const aiScene *scene, mat4 parent_transfor
     }
 }
 
-void Model::render(const ppgso::Shader &shader) {
-    for(u32 i = 0; i < meshes.size(); i++)
-        meshes[i].render(shader);
-}
+// void Model::render(const ppgso::Shader &shader) {
+//     for(u32 i = 0; i < meshes.size(); i++)
+//         meshes[i].render(shader);
+// }
 
 Mesh Model::process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform) {
     std::vector<Vertex> vertices;
@@ -159,4 +159,8 @@ std::vector<Texture> Model::load_material_textures(
     }
 
     return result;
+}
+
+std::vector<Mesh> to_meshes(Model model) {
+    return std::move(model.meshes);
 }

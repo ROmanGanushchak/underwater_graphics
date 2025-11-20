@@ -1,9 +1,12 @@
 #pragma once
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/gtc/matrix_transform.hpp>
-
+#include <map>
+#include "mesh/renderable.h"
 #include "shader.h"
 #include "types.h"
+
+class Mash;
+class Renderable;
+using ToRender = std::map<std::pair<const Mesh*, const ppgso::Shader*>, Renderable>;
 
 class Object {
 public:
@@ -13,15 +16,5 @@ public:
     mat4 model_matrix = mat4(1);
 
     virtual ~Object() = default;
-    virtual void render(const ppgso::Shader& shader) = 0;
-    virtual void update(f32 dt) {
-        mat4 model(1.0f);
-
-        model = glm::translate(model, position);
-        model = glm::rotate(model, rotation.x, vec3(1,0,0));
-        model = glm::rotate(model, rotation.y, vec3(0,1,0));
-        model = glm::rotate(model, rotation.z, vec3(0,0,1));
-        model = glm::scale(model, scale);
-        model_matrix = model;
-    }
+    virtual void update(f32 dt);
 };

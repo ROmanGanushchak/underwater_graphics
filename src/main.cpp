@@ -1,4 +1,11 @@
+#include "mesh/renderable.h"
+#include "objects/object.h"
+#include <cassert>
 #include <memory>
+#include <limits>
+#include <chrono>
+#include <thread>
+#include <utility>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -12,8 +19,7 @@
 #include <shaders/axis_vert_glsl.h>
 #include <shaders/first_uv_frag_glsl.h>
 #include <shaders/first_uv_vert_glsl.h>
-
-#include <limits>
+#include <shaders/batch_vert_glsl.h>
 
 #include "types.h"
 #include "window.h"
@@ -24,6 +30,8 @@
 #include "objects/cyclop.h"
 
 const u32 WIDTH = 912, HEIGHT = 628;
+const f64 MAX_FPS = 128;
+const f64 TARGET_FRAME_TIME = 1.0 / MAX_FPS;
 
 class MainWindow : public ppgso::Window {
 private:
@@ -33,13 +41,28 @@ private:
     ppgso::Shader shader = {color_vert_glsl, color_frag_glsl};
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
-    Cyclop cyclop;
+    ppgso::Shader batch_shader = {batch_vert_glsl, first_uv_frag_glsl};
+    std::vector<Cyclop> cyclops;
     f32 dt = 0;
     bool cursor_lock = true;
+    ToRender rs;
 public:
     MainWindow(std::vector<KeyFrame> frames) : 
         Window{"UWater", WIDTH, HEIGHT}
     {
+        for (int i=0; i<50; i++) {
+            for (int j=0; j<10; j++) {
+                Cyclop c;
+                c.position = vec3(20*(i-25), 0, 50*(j-5));
+                c.update(0);
+                cyclops.push_back(std::move(c));
+            }
+        }
+
+        for (auto& c : cyclops) {
+            c.render(batch_shader, rs);
+        }
+
         if (frames.size())
             camera = std::make_unique<AnimatedCamera>(frames);
         else 
@@ -90,10 +113,16 @@ public:
         backpack_shader.setUniform("model", mat4(1));
         backpack_shader.setUniform("view", camera->viewMatrix);
         backpack_shader.setUniform("projection", camera->projectionMatrix);
+
         terrain.render(backpack_shader);
-        cyclop.render(backpack_shader);
-        // backpack.render(backpack_shader);
-        // tree1.render();
+        batch_shader.use();
+        batch_shader.setUniform("view", camera->viewMatrix);
+        batch_shader.setUniform("projection", camera->projectionMatrix);
+
+        assert(rs.size() == 13);
+        for (auto& r : rs) {
+            r.second.render();
+        }
 
         axis_shader.use();
         axis_shader.setUniform("ViewMatrix", camera->viewMatrix);
@@ -136,6 +165,14 @@ const std::vector<KeyFrame> frames = {
 i32 main() {
     assert(sizeof(vec3) == 12);
     MainWindow window(frames);
-    while (window.pollEvents()) {}
+    while (1) {
+        auto frame_start = std::chrono::high_resolution_clock::now();
+        if (!window.pollEvents()) break;
+        
+        std::chrono::duration<f64> time_used = std::chrono::high_resolution_clock::now() - frame_start;
+        f64 sleep_time = TARGET_FRAME_TIME - time_used.count();
+        if (sleep_time > 0)
+            std::this_thread::sleep_for(std::chrono::duration<f64>(sleep_time));
+    }
     return EXIT_SUCCESS;
 }

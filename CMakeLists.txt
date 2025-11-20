@@ -90,6 +90,7 @@ set(PPGSO_SHADER_SRC
         shader/texture_vert.glsl shader/texture_frag.glsl
         shader/axis_frag.glsl shader/axis_vert.glsl
         shader/first_uv_frag.glsl shader/first_uv_vert.glsl
+        shader/batch_vert.glsl
         )
 add_resources(shaders ${PPGSO_SHADER_SRC})
 
@@ -132,6 +133,8 @@ set(SRC_SOURCES STATIC
   src/mesh/model_mapper.cpp
   src/mesh/texture.cpp
   src/mesh/mesh.cpp
+  src/mesh/renderable.cpp
+  src/objects/object.cpp
 )
 add_library(src STATIC 
     ${SRC_SOURCES}
