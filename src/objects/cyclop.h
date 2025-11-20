@@ -1,5 +1,5 @@
 #pragma once
-#include "shader.h"
+#include <shader.h>
 #include "object.h"
 #include "mesh/model.h"
 #include "mesh/model_mapper.h"

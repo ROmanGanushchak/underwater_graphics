@@ -129,9 +129,9 @@ set(SRC_SOURCES STATIC
   src/terrain/terrain.cpp
   src/camera/camera.cpp
   src/mesh/model.cpp
+  src/mesh/model_mapper.cpp
   src/mesh/texture.cpp
   src/mesh/mesh.cpp
-  src/mesh/model_mapper.cpp
 )
 add_library(src STATIC 
     ${SRC_SOURCES}

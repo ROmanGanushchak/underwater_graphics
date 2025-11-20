@@ -1,5 +1,4 @@
 #include <GLFW/glfw3.h>
-#include <iostream>
 #include "camera.h"
 const f32 Camera::PROJECTION_NONE = std::numeric_limits<f32>::min();
 

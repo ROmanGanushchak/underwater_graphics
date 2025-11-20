@@ -19,7 +19,7 @@ public:
         std::vector<Vertex> tx;
         std::vector<u32> idxs;
         generate(tx, idxs, freq, min, max, max_height, step);
-        // printf("Number of terrain vertexes: %d, triangles: %d\n", tx.size(), idxs.size()/3);
+        printf("Number of terrain vertexes: %d, triangles: %d\n", tx.size(), idxs.size()/3);
         std::vector<Texture> textures;
         Texture& t1 = Texture::mapper.get("underwater_sand.jpg");
         t1.type = TextureType::DIFFUSE;

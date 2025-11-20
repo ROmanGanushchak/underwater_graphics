@@ -1,5 +1,6 @@
-#include "mesh.h"
 #include <string>
+#include <shader.h>
+#include "mesh.h"
 
 void Mesh::render(const ppgso::Shader &shader) {
     shader.use();
@@ -16,7 +17,7 @@ void Mesh::render(const ppgso::Shader &shader) {
         case TextureType::DIFFUSE:
             number = diffuse_nr++;
             break;
-        case TextureType::SPECTACULAR:
+        case TextureType::SPECULAR:
             number = specular_nr++;
             break;
         case TextureType::NORMAL:

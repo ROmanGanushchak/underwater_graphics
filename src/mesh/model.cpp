@@ -1,3 +1,4 @@
+#include <iostream>
 #include <sstream>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
@@ -54,7 +55,6 @@ mat4 ai_mat4_to_glm(const aiMatrix4x4& m) {
 }
 
 void Model::load_model(const std::string &path) {
-    printf("Path: %s\n", path.c_str());
     Assimp::Importer importer;
     const aiScene* scene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
@@ -63,19 +63,18 @@ void Model::load_model(const std::string &path) {
     }
 
     directory = get_directory(path);
-    printf("Directory: %s\n", directory.c_str());
     
     processNode(scene->mRootNode, scene, mat4(1));
 }
 
 void Model::processNode(aiNode *node, const aiScene *scene, mat4 parent_transform)  {
     mat4 global = parent_transform * ai_mat4_to_glm(node->mTransformation);
-    for(u32 i = 0; i < node->mNumMeshes; i++) {
+    for (u32 i = 0; i < node->mNumMeshes; i++) {
         aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
         meshes.push_back(process_mesh(mesh, scene, global));
     }
 
-    for(u32 i = 0; i < node->mNumChildren; i++) {
+    for (u32 i = 0; i < node->mNumChildren; i++) {
         processNode(node->mChildren[i], scene, global);
     }
 }
@@ -129,7 +128,7 @@ Mesh Model::process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform) {
     std::vector<Texture> diffuse_maps = load_material_textures(material, aiTextureType_DIFFUSE, TextureType::DIFFUSE);
     textures.insert(textures.end(), diffuse_maps.begin(), diffuse_maps.end());
 
-    std::vector<Texture> specular_maps = load_material_textures(material, aiTextureType_SPECULAR, TextureType::SPECTACULAR);
+    std::vector<Texture> specular_maps = load_material_textures(material, aiTextureType_SPECULAR, TextureType::SPECULAR);
     textures.insert(textures.end(), specular_maps.begin(), specular_maps.end());
 
     std::vector<Texture> normal_maps = load_material_textures(material, aiTextureType_HEIGHT, TextureType::NORMAL);

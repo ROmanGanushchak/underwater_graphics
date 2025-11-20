@@ -1,10 +1,7 @@
 #pragma once
 #include <vector>
-#include <GL/glew.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <ppgso.h>
-#include "../types.h"
+#include <shader.h>
+#include "types.h"
 #include "texture.h"
 // based on https://learnopengl.com/Model-Loading/Mesh
 

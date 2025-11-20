@@ -1,5 +1,4 @@
 #include "model_mapper.h"
-#include <memory>
 
 namespace ModelMapper {
     static std::map<std::string, std::unique_ptr<Model>> models;

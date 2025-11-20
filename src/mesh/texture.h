@@ -1,14 +1,13 @@
 #pragma once
 #include <map>
 #include <string>
-#include <GL/glew.h>
-#include "../types.h"
+#include "types.h"
 
 class TextureMapper;
 
 enum class TextureType {
     DIFFUSE,
-    SPECTACULAR,
+    SPECULAR,
     NORMAL,
     HEIGHT
 };

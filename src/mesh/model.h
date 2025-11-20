@@ -1,8 +1,14 @@
 #pragma once
 #include <string>
+#include <assimp/material.h>
 #include <vector>
 #include "mesh.h"
+#include "texture.h"
 // based on https://learnopengl.com/Model-Loading/Model
+
+struct aiNode;
+struct aiMesh;
+struct aiScene;
 
 class Model {
 public: 

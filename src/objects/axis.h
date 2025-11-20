@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "../mesh/mesh_buffers.h"
+#include "mesh/mesh_buffers.h"
 #include "types.h"
 
 namespace {

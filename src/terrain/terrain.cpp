@@ -84,7 +84,7 @@ void generate(
     }
 
     for (u32 i=0; i<acc.size(); i++) {
-        vec3 n = tx[i].norm = glm::normalize(acc[i]);
+        tx[i].norm = glm::normalize(acc[i]);
         // f32 slope = glm::dot(n, vec3(0,1,0));
         // tx[i].slope = slope;
     }
