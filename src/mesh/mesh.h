@@ -14,6 +14,8 @@ struct Vertex {
     vec2 uv;
     Vertex(vec3 pos) : pos(pos), norm(0, 1, 0), uv(0, 0) {}
     Vertex(vec3 pos, vec3 norm, vec2 uv) : pos(pos), norm(norm), uv(uv) {}
+    Vertex(f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz, f32 u, f32 v)
+        : pos(x, y, z), norm(nx, ny, nz), uv(u, v) {}
     Vertex() {}
     static void setup_vertix_attributes();
 };
@@ -25,10 +27,10 @@ public:
     static MeshMapper mapper;
     std::vector<Vertex> vertices;
     std::vector<u32> indices;
-    std::vector<Texture> textures;
+    std::vector<Texture*> textures;
     u32 vao;
 
-    Mesh(std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<Texture> textures) {
+    Mesh(std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<Texture*> textures) {
         this->vertices = std::move(vertices);
         this->indices = std::move(indices);
         this->textures = std::move(textures);

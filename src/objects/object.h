@@ -17,4 +17,5 @@ public:
 
     virtual ~Object() = default;
     virtual void update(f32 dt);
+    static mat4 create_model(vec3 pos, vec3 rotation, vec3 scale);
 };

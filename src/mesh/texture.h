@@ -28,6 +28,6 @@ class TextureMapper {
 public:
     std::map<std::string, Texture> mp;
     bool remove_texture(const std::string& s);
-    Texture& get(const char* s);
+    Texture* get(const char* s);
     void clean_up();
 };

@@ -15,7 +15,7 @@
 		- Využitie hierarchickej transformácie v scéne
 			- Aspoň 2 levely hierarchie medzi 3-mi objektmi
 			- Použitie kompozície maticových transformácii
-	- (2b) Využitie techniky mapovania na kocku (cube mapping)
+	- (2b) Využitie techniky mapovania na kocku (cube mapping) [!Done]
 		- na vytvorenie tzv. Sky-box-u, alebo
 		- na mapovanie okolitého prostredia na povrch objektu (tzv. Environment Mapping)
 			{could be used for water reflection or distant objects on the horizon}

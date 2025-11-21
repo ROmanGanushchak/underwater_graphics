@@ -38,7 +38,7 @@ void Mesh::bind_textures(const ppgso::Shader& shader) const {
     for (u32 i = 0; i < textures.size(); i++) {
         glActiveTexture(GL_TEXTURE0 + i);
         u32 number;
-        switch (textures[i].type) {
+        switch (textures[i]->type) {
             case TextureType::DIFFUSE:
             number = diffuse_nr++;
             break;
@@ -53,10 +53,10 @@ void Mesh::bind_textures(const ppgso::Shader& shader) const {
             break;
         };
         
-        std::string uniform_name = to_string(textures[i].type) + std::to_string(number);
+        std::string uniform_name = to_string(textures[i]->type) + std::to_string(number);
         shader.setUniform(uniform_name, i);
         
-        glBindTexture(GL_TEXTURE_2D, textures[i].id);
+        glBindTexture(GL_TEXTURE_2D, textures[i]->id);
     }
 }
 

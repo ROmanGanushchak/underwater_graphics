@@ -24,5 +24,5 @@ private:
     void load_model(const std::string &path);
     void processNode(aiNode *node, const aiScene *scene, mat4 parent_transform);
     Mesh process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform);
-    std::vector<Texture> load_material_textures(aiMaterial *mat, aiTextureType type, TextureType cust_type);
+    std::vector<Texture*> load_material_textures(aiMaterial *mat, aiTextureType type, TextureType cust_type);
 };

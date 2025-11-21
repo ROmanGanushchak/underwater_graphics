@@ -9,14 +9,14 @@ u32 texture_from_file(const char* path);
 
 TextureMapper Texture::mapper;
 
-Texture& TextureMapper::get(const char* s) {
+Texture* TextureMapper::get(const char* s) {
     auto it = mp.find(s);
     if (it != mp.end()) 
-        return it->second;
+        return &it->second;
     u32 id = texture_from_file(s);
     auto _it = mp.emplace(s, Texture{id, TextureType::NORMAL, s});
     assert(_it.second);
-    return _it.first->second;
+    return &_it.first->second;
 }
 
 bool TextureMapper::remove_texture(const std::string& s) {

@@ -79,15 +79,15 @@ void Model::processNode(aiNode *node, const aiScene *scene, mat4 parent_transfor
     }
 }
 
-// void Model::render(const ppgso::Shader &shader) {
-//     for(u32 i = 0; i < meshes.size(); i++)
-//         meshes[i].render(shader);
-// }
+void Model::render(const ppgso::Shader &shader) {
+    for(u32 i = 0; i < meshes.size(); i++)
+        meshes[i].render(shader);
+}
 
 Mesh Model::process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform) {
     std::vector<Vertex> vertices;
     std::vector<u32> indices;
-    std::vector<Texture> textures;
+    std::vector<Texture*> textures;
     mat3 normal_transform = mat3(glm::transpose(glm::inverse(transform)));
 
     for(u32 i = 0; i < mesh->mNumVertices; i++) {
@@ -125,27 +125,27 @@ Mesh Model::process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform) {
     }
     aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];    
     
-    std::vector<Texture> diffuse_maps = load_material_textures(material, aiTextureType_DIFFUSE, TextureType::DIFFUSE);
+    std::vector<Texture*> diffuse_maps = load_material_textures(material, aiTextureType_DIFFUSE, TextureType::DIFFUSE);
     textures.insert(textures.end(), diffuse_maps.begin(), diffuse_maps.end());
 
-    std::vector<Texture> specular_maps = load_material_textures(material, aiTextureType_SPECULAR, TextureType::SPECULAR);
+    std::vector<Texture*> specular_maps = load_material_textures(material, aiTextureType_SPECULAR, TextureType::SPECULAR);
     textures.insert(textures.end(), specular_maps.begin(), specular_maps.end());
 
-    std::vector<Texture> normal_maps = load_material_textures(material, aiTextureType_HEIGHT, TextureType::NORMAL);
+    std::vector<Texture*> normal_maps = load_material_textures(material, aiTextureType_HEIGHT, TextureType::NORMAL);
     textures.insert(textures.end(), normal_maps.begin(), normal_maps.end());
 
-    std::vector<Texture> height_maps = load_material_textures(material, aiTextureType_AMBIENT, TextureType::HEIGHT);
+    std::vector<Texture*> height_maps = load_material_textures(material, aiTextureType_AMBIENT, TextureType::HEIGHT);
     textures.insert(textures.end(), height_maps.begin(), height_maps.end());
     
     return Mesh(vertices, indices, textures);
 }
 
-std::vector<Texture> Model::load_material_textures(
+std::vector<Texture*> Model::load_material_textures(
     aiMaterial *mat,
     aiTextureType type,
     TextureType cust_type
 ) {
-    std::vector<Texture> result;
+    std::vector<Texture*> result;
     for (u32 i = 0; i < mat->GetTextureCount(type); i++) {
         aiString str;
         mat->GetTexture(type, i, &str);
@@ -153,8 +153,8 @@ std::vector<Texture> Model::load_material_textures(
         std::string name = url_decode(str.C_Str());
         std::string full_path = directory + "\\" + name;
 
-        Texture& tex = Texture::mapper.get(full_path.c_str());
-        tex.type = cust_type;
+        Texture* tex = Texture::mapper.get(full_path.c_str());
+        tex->type = cust_type;
         result.push_back(tex);
     }
 

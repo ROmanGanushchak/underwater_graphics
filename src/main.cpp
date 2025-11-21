@@ -1,5 +1,6 @@
 #include "mesh/renderable.h"
 #include "objects/object.h"
+#include "objects/sky_box.h"
 #include <cassert>
 #include <memory>
 #include <limits>
@@ -28,6 +29,7 @@
 #include "terrain/terrain.h"
 #include "objects/axis.h"
 #include "objects/cyclop.h"
+#include "objects/sky_box.h"
 
 const u32 WIDTH = 912, HEIGHT = 628;
 const f64 MAX_FPS = 128;
@@ -38,18 +40,20 @@ private:
     TerrainMesh terrain;
     std::unique_ptr<Camera> camera;
     Axis axis;
-    ppgso::Shader shader = {color_vert_glsl, color_frag_glsl};
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
     ppgso::Shader batch_shader = {batch_vert_glsl, first_uv_frag_glsl};
     std::vector<Cyclop> cyclops;
+    SkyBox skybox;
     f32 dt = 0;
     bool cursor_lock = true;
     ToRender rs;
 public:
     MainWindow(std::vector<KeyFrame> frames) : 
         Window{"UWater", WIDTH, HEIGHT}
+        , skybox({"skybox/nx.png", "skybox/px.png", "skybox/py.png", "skybox/ny.png", "skybox/nz.png", "skybox/pz.png"})
     {
+        std::cout << "Version: " << glGetString(GL_VERSION) << std::endl;
         for (int i=0; i<50; i++) {
             for (int j=0; j<10; j++) {
                 Cyclop c;
@@ -103,32 +107,28 @@ public:
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
-        shader.use();
-        shader.setUniform("OverallColor", vec3(1, 1, 1));
-        shader.setUniform("ModelMatrix", mat4(1));
-        shader.setUniform("ViewMatrix", camera->viewMatrix);
-        shader.setUniform("ProjectionMatrix", camera->projectionMatrix);
-
         backpack_shader.use();
-        backpack_shader.setUniform("model", mat4(1));
         backpack_shader.setUniform("view", camera->viewMatrix);
         backpack_shader.setUniform("projection", camera->projectionMatrix);
-
+        backpack_shader.setUniform("model", mat4(1));
         terrain.render(backpack_shader);
+        
         batch_shader.use();
         batch_shader.setUniform("view", camera->viewMatrix);
         batch_shader.setUniform("projection", camera->projectionMatrix);
 
         assert(rs.size() == 13);
-        for (auto& r : rs) {
-            r.second.render();
-        }
+        // for (auto& r : rs) {
+        //     r.second.render();
+        // }
 
         axis_shader.use();
         axis_shader.setUniform("ViewMatrix", camera->viewMatrix);
         axis_shader.setUniform("ProjectionMatrix", camera->projectionMatrix);
         axis_shader.setUniform("ModelMatrix", mat4(1));
         axis.render();
+
+        skybox.render(camera->viewMatrix, camera->projectionMatrix);
     }
 private:
     void onKey(i32 key, i32 scanCode, i32 action, i32 mods) override {
