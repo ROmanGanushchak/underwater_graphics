@@ -10,7 +10,7 @@ class Cyclop : public Object {
 private:
     Model* m;
 public:
-    Cyclop() : m(ModelMapper::get("cyclops/scene.gltf")) {
+    Cyclop() : Object(nullptr), m(ModelMapper::get("cyclops/scene.gltf")) {
         scale = {0.05, 0.05, 0.05};
         Object::update(0);
     }

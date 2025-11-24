@@ -1,5 +1,6 @@
 #pragma once
 #include <map>
+#include <memory>
 #include "mesh/renderable.h"
 #include "shader.h"
 #include "types.h"
@@ -15,7 +16,12 @@ public:
     vec3 scale = {1, 1, 1};
     mat4 model_matrix = mat4(1);
 
+    Object(Object* parent);
     virtual ~Object() = default;
     virtual void update(f32 dt);
     static mat4 create_model(vec3 pos, vec3 rotation, vec3 scale);
+    void add_child(std::unique_ptr<Object> child);
+private:
+    Object* parent = nullptr;
+    std::vector<std::unique_ptr<Object>> childs;
 };
