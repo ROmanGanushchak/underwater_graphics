@@ -1,14 +1,13 @@
 #pragma once
 #include <map>
 #include <string>
-#include <GL/glew.h>
-#include "../types.h"
+#include "types.h"
 
 class TextureMapper;
 
 enum class TextureType {
     DIFFUSE,
-    SPECTACULAR,
+    SPECULAR,
     NORMAL,
     HEIGHT
 };
@@ -29,6 +28,6 @@ class TextureMapper {
 public:
     std::map<std::string, Texture> mp;
     bool remove_texture(const std::string& s);
-    Texture& get(const char* s);
+    Texture* get(const char* s);
     void clean_up();
 };

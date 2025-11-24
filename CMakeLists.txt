@@ -7,6 +7,7 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CMAKE_SOURCE_DIR}/cmake)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(VS_DEBUGGER_WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/resources)
+add_compile_options(-w)
 
 # Use add_resources function to convert .glsl to a .cpp files which will be compiled into a separate static library
 include(add_resources)
@@ -90,6 +91,8 @@ set(PPGSO_SHADER_SRC
         shader/texture_vert.glsl shader/texture_frag.glsl
         shader/axis_frag.glsl shader/axis_vert.glsl
         shader/first_uv_frag.glsl shader/first_uv_vert.glsl
+        shader/batch_vert.glsl
+        shader/skybox_vert.glsl shader/skybox_frag.glsl
         )
 add_resources(shaders ${PPGSO_SHADER_SRC})
 
@@ -129,8 +132,12 @@ set(SRC_SOURCES STATIC
   src/terrain/terrain.cpp
   src/camera/camera.cpp
   src/mesh/model.cpp
+  src/mesh/model_mapper.cpp
   src/mesh/texture.cpp
   src/mesh/mesh.cpp
+  src/mesh/renderable.cpp
+  src/objects/object.cpp
+  src/objects/sky_box.cpp
   src/lights/light_source.cpp
   src/lights/light_system.cpp
   src/lights/directional_light.cpp
@@ -139,6 +146,7 @@ set(SRC_SOURCES STATIC
 add_library(src STATIC 
     ${SRC_SOURCES}
 )
+target_link_libraries(src PUBLIC shaders)
 target_include_directories(src PUBLIC
     ${CMAKE_SOURCE_DIR}
     ${CMAKE_SOURCE_DIR}/src

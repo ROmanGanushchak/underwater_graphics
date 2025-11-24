@@ -6,8 +6,9 @@ in vec3 FragPos;
 in vec3 Normal;
 
 uniform sampler2D texture_diffuse1;
+uniform sampler2D texture_diffuse2;
 
-#define MAX_LIGHTS 256
+#define MAX_LIGHTS 128
 uniform vec3 lightPos[MAX_LIGHTS];
 uniform vec3 lightColor[MAX_LIGHTS];
 uniform vec3 lightSourceDir[MAX_LIGHTS];

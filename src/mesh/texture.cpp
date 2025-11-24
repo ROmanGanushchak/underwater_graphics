@@ -1,21 +1,22 @@
 #include <cassert>
 #include <string>
-#define STB_IMAGE_IMPLEMENTATION
 #include <iostream>
+#include <GL/glew.h>
+#define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 #include "texture.h"
 u32 texture_from_file(const char* path);
 
 TextureMapper Texture::mapper;
 
-Texture& TextureMapper::get(const char* s) {
+Texture* TextureMapper::get(const char* s) {
     auto it = mp.find(s);
     if (it != mp.end()) 
-        return it->second;
+        return &it->second;
     u32 id = texture_from_file(s);
     auto _it = mp.emplace(s, Texture{id, TextureType::NORMAL, s});
     assert(_it.second);
-    return _it.first->second;
+    return &_it.first->second;
 }
 
 bool TextureMapper::remove_texture(const std::string& s) {
@@ -37,7 +38,7 @@ u32 texture_from_file(const char* path) {
     glGenTextures(1, &texture_id);
 
     i32 width, height, nr_components;
-    stbi_set_flip_vertically_on_load(true);
+    stbi_set_flip_vertically_on_load(false);
     u8 *data = stbi_load(path, &width, &height, &nr_components, 0);
     if (data) {
         u32 format = 0;
@@ -49,6 +50,7 @@ u32 texture_from_file(const char* path) {
             format = GL_RGBA;
 
         glBindTexture(GL_TEXTURE_2D, texture_id);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
         glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
         glGenerateMipmap(GL_TEXTURE_2D);
 
@@ -70,7 +72,7 @@ std::string to_string(TextureType t) {
     switch (t) {
         case TextureType::DIFFUSE:     
             return "texture_diffuse";
-        case TextureType::SPECTACULAR: 
+        case TextureType::SPECULAR: 
             return "texture_specular";
         case TextureType::NORMAL:      
             return "texture_normal";

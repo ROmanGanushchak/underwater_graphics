@@ -1,61 +1,80 @@
-#include <iostream>
+#include <cassert>
 #include <memory>
+#include <limits>
+#include <chrono>
+#include <thread>
+#include <utility>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/euler_angles.hpp>
 #include <glm/gtx/transform.hpp>
-#include <ppgso/ppgso.h>
 
-#include <shaders/color_vert_glsl.h>
-#include <shaders/color_frag_glsl.h>
 #include <shaders/axis_frag_glsl.h>
 #include <shaders/axis_vert_glsl.h>
 #include <shaders/first_uv_frag_glsl.h>
 #include <shaders/first_uv_vert_glsl.h>
+#include <shaders/batch_vert_glsl.h>
 
-#include <limits>
-
-#include "types.h"
+#include <ppgso/ppgso.h>
 #include "window.h"
-#include "mesh/model.h"
+
 #include "camera/camera.h"
 #include "camera/animated_camera.h"
 #include "terrain/terrain.h"
+#include "mesh/renderable.h"
 #include "objects/axis.h"
-#include "lights/light_source.h"
+#include "objects/cyclop.h"
+#include "objects/sky_box.h"
 #include "lights/light_system.h"
-#include "lights/directional_light.h"
 #include "lights/spot_light.h"
-
-#include <filesystem>
+#include "types.h"
 
 const u32 WIDTH = 912, HEIGHT = 628;
+const f64 MAX_FPS = 128;
+const f64 TARGET_FRAME_TIME = 1.0 / MAX_FPS;
 
 class MainWindow : public ppgso::Window {
 private:
     TerrainMesh terrain;
     std::unique_ptr<Camera> camera;
     Axis axis;
-    ppgso::Shader shader = {color_vert_glsl, color_frag_glsl};
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
     Model backpack;
     LightSystem light_system;
     i32 cam_light_index;
+    ppgso::Shader batch_shader = {batch_vert_glsl, first_uv_frag_glsl};
+    std::vector<Cyclop> cyclops;
+    SkyBox skybox;
     f32 dt = 0;
     bool cursor_lock = true;
+    ToRender rs;
 public:
     MainWindow(std::vector<KeyFrame> frames) : 
-        Window{"UWater", WIDTH, HEIGHT},
-        backpack("backpack/backpack.obj"),
-        light_system()
+        Window{"UWater", WIDTH, HEIGHT}
+        , backpack("backpack/backpack.obj")
+        , light_system()
+        , skybox({"skybox/nx.png", "skybox/px.png", "skybox/py.png", "skybox/ny.png", "skybox/nz.png", "skybox/pz.png"})
     {
         //light_system.add_light(LightSource{{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
         //light_system.add_light(LightSource{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
         //light_system.add_light(DirectionalLight{vec3{0.0f},vec3{1.0f}, {-0.5f, -1.0f, -0.5f}, 1.0f, 5.0f});
         cam_light_index = light_system.add_light(SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 1.0f, 30.0f});
+        
+        // initialize 5000 cyclop for test
+        for (int i=0; i<50; i++) {
+            for (int j=0; j<10; j++) {
+                Cyclop c;
+                c.position = vec3(20*(i-25), 0, 50*(j-5));
+                c.update(0);
+                cyclops.push_back(std::move(c));
+            }
+        }
 
+        for (auto& c : cyclops) {
+            c.render(batch_shader, rs);
+        }
 
         if (frames.size())
             camera = std::make_unique<AnimatedCamera>(frames);
@@ -103,27 +122,32 @@ public:
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
-        shader.use();
-        shader.setUniform("OverallColor", vec3(1, 1, 1));
-        shader.setUniform("ModelMatrix", mat4(1));
-        shader.setUniform("ViewMatrix", camera->viewMatrix);
-        shader.setUniform("ProjectionMatrix", camera->projectionMatrix);
-        terrain.render();
-
         backpack_shader.use();
-        backpack_shader.setUniform("model", mat4(1));
         backpack_shader.setUniform("view", camera->viewMatrix);
         backpack_shader.setUniform("projection", camera->projectionMatrix);
 
         light_system.apply(backpack_shader);
 
         backpack.render(backpack_shader);
+        backpack_shader.setUniform("model", mat4(1));
+        terrain.render(backpack_shader);
+        
+        batch_shader.use();
+        batch_shader.setUniform("view", camera->viewMatrix);
+        batch_shader.setUniform("projection", camera->projectionMatrix);
+
+        assert(rs.size() == 13);
+        // for (auto& r : rs) {
+        //     r.second.render();
+        // }
 
         axis_shader.use();
         axis_shader.setUniform("ViewMatrix", camera->viewMatrix);
         axis_shader.setUniform("ProjectionMatrix", camera->projectionMatrix);
         axis_shader.setUniform("ModelMatrix", mat4(1));
         axis.render();
+
+        skybox.render(camera->viewMatrix, camera->projectionMatrix);
     }
 private:
     void onKey(i32 key, i32 scanCode, i32 action, i32 mods) override {
@@ -151,15 +175,23 @@ private:
 };
 
 const std::vector<KeyFrame> frames = {
-    KeyFrame(0, vec3(1, 0, 0), vec3(0, 0, 0)),
-    KeyFrame(1, vec3(2, 1, 1), vec3(0, 1, 0)),
-    KeyFrame(2, vec3(3, 2, 2), vec3(0, 1, 0)),
-    KeyFrame(3, vec3(4, 3, 4), vec3(0, 1, 0)),
+    // KeyFrame(0, vec3(1, 0, 0), vec3(0, 0, 0)),
+    // KeyFrame(1, vec3(2, 1, 1), vec3(0, 1, 0)),
+    // KeyFrame(2, vec3(3, 2, 2), vec3(0, 1, 0)),
+    // KeyFrame(3, vec3(4, 3, 4), vec3(0, 1, 0)),
 };
 
 i32 main() {
     assert(sizeof(vec3) == 12);
     MainWindow window(frames);
-    while (window.pollEvents()) {}
+    while (1) {
+        auto frame_start = std::chrono::high_resolution_clock::now();
+        if (!window.pollEvents()) break;
+        
+        std::chrono::duration<f64> time_used = std::chrono::high_resolution_clock::now() - frame_start;
+        f64 sleep_time = TARGET_FRAME_TIME - time_used.count();
+        if (sleep_time > 0)
+            std::this_thread::sleep_for(std::chrono::duration<f64>(sleep_time));
+    }
     return EXIT_SUCCESS;
 }

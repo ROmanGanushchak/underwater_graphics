@@ -2,9 +2,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtx/euler_angles.hpp>
-#include <glm/gtx/transform.hpp>
-#include "../types.h"
+#include "types.h"
 
 class Camera {
 private:
@@ -23,10 +21,10 @@ public:
 
     vec3 position = vec3(0, 0, 1);
 
-    f32 speed = 1;
+    f32 speed = 10;
     f32 sensitivity = 0.15;
 
-    Camera(f32 fov = 45.0f, f32 ratio = 1.0f, f32 near = 0.1f, f32 far = 10.0f)
+    Camera(f32 fov = 45.0f, f32 ratio = 1.0f, f32 near = 0.1f, f32 far = 1000.0f)
         : fov(fov), ratio(ratio), near(near), far(far)
     {
         update_projection(fov, ratio, near, far);

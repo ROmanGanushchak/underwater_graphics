@@ -1,49 +1,37 @@
 #pragma once
-#include "../types.h"
-#include "../mesh/mesh_buffers.h"
+#include "types.h"
+#include "mesh/mesh.h"
+#include "mesh/texture.h"
 
-struct TerrainVertex {
-    vec3 pos;
-    vec3 norm;
-    TerrainVertex(vec3 pos) : pos(pos), norm(0, 1, 0) {}
-};
-const std::vector<AttribLayout> terrain_vertex_layout = {
-    {0, 3, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex), offsetof(TerrainVertex, pos)},
-    {1, 3, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex), offsetof(TerrainVertex, norm)},
-};
-
-void generate(std::vector<TerrainVertex>& tx, std::vector<u32>& idxs, f32 freq = 0.002, f32 min=-1000, f32 max=1000, f32 max_height = 20, f32 step=0.5);
+void generate(std::vector<Vertex>& tx, std::vector<u32>& idxs, f32 freq = 0.002, f32 min=-1000, f32 max=1000, f32 max_height = 20, f32 step=0.5);
 
 class TerrainMesh {
 private:
-    MeshBuffers mb;
-    std::vector<TerrainVertex> tx;
-    std::vector<u32> idxs;
+    Mesh mesh;
 public:
     TerrainMesh(
         f32 freq = 1,
-        f32 min=-1, 
-        f32 max=1, 
-        f32 max_height = 3,
-        f32 step=0.1
-    ) : mb(0,0,0) {
+        f32 min=-120,
+        f32 max=120,
+        f32 max_height = 5,
+        f32 step=0.2
+    ) {
+        std::vector<Vertex> tx;
+        std::vector<u32> idxs;
         generate(tx, idxs, freq, min, max, max_height, step);
-        printf("Number of terrain vertexes: %d, triangles: %d\n", tx.size(), idxs.size()/3);
-        mb = MeshBuffers::create(
-            tx.data(), 
-            tx.size()*sizeof(tx[0]), 
-            idxs.data(), 
-            idxs.size()*sizeof(idxs[0]), 
-            terrain_vertex_layout);
+        printf("Number of terrain vertexes: %lld, triangles: %lld\n", tx.size(), idxs.size()/3);
+        std::vector<Texture*> textures;
+        Texture* t1 = Texture::mapper.get("underwater_sand.jpg");
+        t1->type = TextureType::DIFFUSE;
+        textures.emplace_back(t1);
+        Texture* t2 = Texture::mapper.get("seaside_rock.jpg");
+        t2->type = TextureType::DIFFUSE;
+        textures.emplace_back(t2);
+
+        mesh = Mesh(std::move(tx), std::move(idxs), std::move(textures));
     }
 
-    ~TerrainMesh() {
-        mb.destroy();
-    }
-
-    void render() {
-        mb.bind();
-        glDrawElements(GL_TRIANGLES, idxs.size(), GL_UNSIGNED_INT, 0);
+    void render(const ppgso::Shader &shader) {
+        mesh.render(shader);
     }
 };
-

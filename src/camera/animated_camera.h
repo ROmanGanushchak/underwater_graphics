@@ -1,19 +1,14 @@
 #pragma once
-#include "glm/gtc/quaternion.hpp"
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtx/euler_angles.hpp>
-#include <glm/gtx/transform.hpp>
-#include <glm/gtx/spline.hpp>
-#include <glm/gtx/quaternion.hpp>
+#include "glm/gtx/quaternion.hpp"
 #include <cassert>
 #include <vector>
 #include <algorithm>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtx/spline.hpp>
+#include <glm/detail/func_common.hpp>
 #include "camera.h"
-#include "../types.h"
-#include <glm/glm.hpp>
-#include <glm/common.hpp>
+#include "types.h"
 
 struct KeyFrame {
     vec3 pos;

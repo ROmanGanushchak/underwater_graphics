@@ -53,6 +53,7 @@ ppgso::Window::Window(std::string title, int width, int height) : title{title}, 
   std::cout << "OpenGL Renderer: " << glGetString(GL_RENDERER) << std::endl;
   std::cout << "OpenGL Shading Language Version: " << glGetString(GL_SHADING_LANGUAGE_VERSION) << std::endl;
 #endif
+  std::cout << "Window created\n";
 }
 
 ppgso::Window::~Window() {

@@ -1,7 +1,7 @@
 - [9b] 3D objekty
 	- (2b) Objekty ako unikátne 3D polygonálne modely {just some 3d object} [!Done]
 	- (2b) Unikátne mapovanie textúr pomocou UV koordinátov na 3D objekt [!Done]
-	- (2b) Efektívne inštancovanie 3D objektu: zobrazenie aspoň 5000 inštancií za použitia OpenGL inštancovania
+	- (2b) Efektívne inštancovanie 3D objektu: zobrazenie aspoň 5000 inštancií za použitia OpenGL inštancovania [!Done](needs testing on smaller objects)
 	- (2b) Priesvitné objekty {transparent objects}
 		- Správne vykreslenie priesvitných a nepriesvitných objektov v jednej
 			scéne - napr. usporiadať priesvitné objekty a vykreslovať ich od
@@ -15,7 +15,7 @@
 		- Využitie hierarchickej transformácie v scéne
 			- Aspoň 2 levely hierarchie medzi 3-mi objektmi
 			- Použitie kompozície maticových transformácii
-	- (2b) Využitie techniky mapovania na kocku (cube mapping)
+	- (2b) Využitie techniky mapovania na kocku (cube mapping) [!Done]
 		- na vytvorenie tzv. Sky-box-u, alebo
 		- na mapovanie okolitého prostredia na povrch objektu (tzv. Environment Mapping)
 			{could be used for water reflection or distant objects on the horizon}

@@ -1,6 +1,7 @@
 #pragma once
+#include <vector>
+#include <GL/glew.h>
 #include "types.h"
-#include <ppgso/ppgso.h>
 
 struct AttribLayout {
     GLuint index;      // e.g. 0 = position, 1 = normal
@@ -10,7 +11,6 @@ struct AttribLayout {
     GLsizei stride;    // bytes between vertex starts
     size_t offset;     // byte offset from start of vertex
 };
-
 
 struct MeshBuffers {
     u32 vao, vbo, ebo;
