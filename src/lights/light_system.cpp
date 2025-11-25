@@ -5,7 +5,7 @@
 #include <iostream>
 #include <unordered_map>
 
-i32 LightSystem::add_light(const LightSource &light) {
+i32 LightSystem::add_light(LightSource* light) {
     i32 index = 0;
     while(light_map.find(index)!=light_map.end()){index++;}
     light_map.emplace(index, light);
@@ -24,6 +24,6 @@ void LightSystem::apply(const ppgso::Shader &shader) {
     }
     
     for (auto& [index, light] : light_map) {
-        light.emit(shader, program, index);
+        light->emit(shader, program, index);
     }
 }

@@ -20,5 +20,5 @@ public:
     
     virtual void emit(const ppgso::Shader &shader, GLuint program, i32 i);
 
-    virtual void set_direction(vec3 d){};
+    virtual void set_direction(vec3 dir) {};
 };

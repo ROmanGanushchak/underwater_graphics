@@ -10,5 +10,5 @@ public:
         LightSource(pos, col, str, dist) {}
 
     void emit(const ppgso::Shader &shader, GLuint program, i32 i) override;
-    void set_direction(vec3 dir);
+    void set_direction(vec3 dir) override;
 };

@@ -57,10 +57,10 @@ public:
         , light_system()
         , skybox({"skybox/nx.png", "skybox/px.png", "skybox/py.png", "skybox/ny.png", "skybox/nz.png", "skybox/pz.png"})
     {
-        //light_system.add_light(LightSource{{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
-        //light_system.add_light(LightSource{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
-        //light_system.add_light(DirectionalLight{vec3{0.0f},vec3{1.0f}, {-0.5f, -1.0f, -0.5f}, 1.0f, 5.0f});
-        cam_light_index = light_system.add_light(SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
+        // light_system.add_light(new LightSource{{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
+        // light_system.add_light(new LightSource{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
+        light_system.add_light(new DirectionalLight{vec3{0.0f,15.0f,0.0f},vec3{1.0f}, {-0.5f, -1.0f, -0.5f}, 1.0f, 250.0f});
+        cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
         
         // initialize 5000 cyclop for test
         for (int i=0; i<50; i++) {
@@ -113,8 +113,10 @@ public:
 
 
         // Make the main light follow the camera
-        light_system.light_map.at(cam_light_index).position = camera->position;
-        light_system.light_map.at(cam_light_index).set_direction(glm::normalize(camera->get_front()));
+        if (light_system.light_map.find(cam_light_index) != light_system.light_map.end()){
+            light_system.light_map.at(cam_light_index)->position = camera->position;
+            light_system.light_map.at(cam_light_index)->set_direction(glm::normalize(camera->get_front()));
+        }
         
 
         glClearColor(.1f,.1f,.1f,1.0f);
@@ -137,9 +139,9 @@ public:
         batch_shader.setUniform("projection", camera->projectionMatrix);
 
         assert(rs.size() == 13);
-        for (auto& r : rs) {
-            r.second.render();
-        }
+        // for (auto& r : rs) {
+        //     r.second.render();
+        // }
 
         axis_shader.use();
         axis_shader.setUniform("ViewMatrix", camera->viewMatrix);

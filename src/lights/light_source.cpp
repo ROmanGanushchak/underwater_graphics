@@ -45,3 +45,4 @@ void LightSource::applyGenericShaderInfo(const ppgso::Shader &shader, GLuint pro
         std::cout << "WARNING: Could not find uniform " << distName << std::endl;
     }
 }
+

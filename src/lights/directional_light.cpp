@@ -20,3 +20,8 @@ void DirectionalLight::emit(const ppgso::Shader &shader, GLuint program, i32 i) 
     
     applyGenericShaderInfo(shader,program,i);
 }
+
+
+void DirectionalLight::set_direction(vec3 dir){
+    direction=dir;
+}

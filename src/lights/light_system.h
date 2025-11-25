@@ -8,10 +8,10 @@
 
 class LightSystem {
 public:
-    std::unordered_map<i32, LightSource> light_map;
+    std::unordered_map<i32, LightSource*> light_map;
     LightSystem(){}
 
-    i32 add_light(const LightSource &light);
+    i32 add_light(LightSource* light);
 
     void apply(const ppgso::Shader &shader);
 };

@@ -22,7 +22,7 @@ void SpotLight::emit(const ppgso::Shader &shader, GLuint program, i32 i) {
     std::string dirName = "lightSourceDir[" + std::to_string(i) + "]";
     GLint dirLoc = glGetUniformLocation(program, dirName.c_str());
     if(dirLoc != -1) {
-        glUniform3f(dirLoc, direction.x, direction.y, direction.z);
+        glUniform3f(dirLoc, -direction.x, -direction.y, -direction.z);
     } else {
         std::cout << "WARNING: Could not find uniform " << dirName << std::endl;
     }
@@ -46,4 +46,4 @@ void SpotLight::emit(const ppgso::Shader &shader, GLuint program, i32 i) {
     applyGenericShaderInfo(shader,program,i);
 }
 
-void SpotLight::set_direction(vec3 dir){direction = dir;}
+void SpotLight::set_direction(vec3 dir) {direction = dir;}
