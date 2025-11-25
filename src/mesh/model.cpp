@@ -151,7 +151,7 @@ std::vector<Texture*> Model::load_material_textures(
         mat->GetTexture(type, i, &str);
 
         std::string name = url_decode(str.C_Str());
-        std::string full_path = directory + "\\" + name;
+        std::string full_path = directory + "/" + name;
 
         Texture* tex = Texture::mapper.get(full_path.c_str());
         tex->type = cust_type;

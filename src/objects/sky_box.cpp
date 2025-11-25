@@ -4,6 +4,7 @@
 #include <shaders/skybox_frag_glsl.h>
 #include "shader.h"
 #include "sky_box.h"
+#include "../types.h"
 
 const f32 vertices[] = {
     -1.0f,  1.0f, -1.0f,

@@ -60,7 +60,7 @@ public:
         //light_system.add_light(LightSource{{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
         //light_system.add_light(LightSource{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
         //light_system.add_light(DirectionalLight{vec3{0.0f},vec3{1.0f}, {-0.5f, -1.0f, -0.5f}, 1.0f, 5.0f});
-        cam_light_index = light_system.add_light(SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 1.0f, 30.0f});
+        cam_light_index = light_system.add_light(SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
         
         // initialize 5000 cyclop for test
         for (int i=0; i<50; i++) {
@@ -137,9 +137,9 @@ public:
         batch_shader.setUniform("projection", camera->projectionMatrix);
 
         assert(rs.size() == 13);
-        // for (auto& r : rs) {
-        //     r.second.render();
-        // }
+        for (auto& r : rs) {
+            r.second.render();
+        }
 
         axis_shader.use();
         axis_shader.setUniform("ViewMatrix", camera->viewMatrix);

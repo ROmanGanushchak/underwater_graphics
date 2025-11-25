@@ -6,7 +6,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/spline.hpp>
-#include <glm/detail/func_common.hpp>
+//#include <glm/detail/func_common.hpp>
 #include "camera.h"
 #include "types.h"
 
