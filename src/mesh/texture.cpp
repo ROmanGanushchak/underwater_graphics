@@ -5,7 +5,7 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 #include "texture.h"
-u32 texture_from_file(const char* path);
+std::pair<u32, bool> texture_from_file(const char* path);
 
 TextureMapper Texture::mapper;
 
@@ -13,8 +13,9 @@ Texture* TextureMapper::get(const char* s) {
     auto it = mp.find(s);
     if (it != mp.end()) 
         return &it->second;
-    u32 id = texture_from_file(s);
-    auto _it = mp.emplace(s, Texture{id, TextureType::NORMAL, s});
+    auto [id, has_alpha] = texture_from_file(s);
+    auto _it = mp.emplace(s, 
+        Texture(id, TextureType::NORMAL, s, has_alpha));
     assert(_it.second);
     return &_it.first->second;
 }
@@ -33,7 +34,7 @@ void TextureMapper::clean_up() {
     }
 }
 
-u32 texture_from_file(const char* path) {
+std::pair<u32, bool> texture_from_file(const char* path) {
     u32 texture_id;
     glGenTextures(1, &texture_id);
 
@@ -65,7 +66,7 @@ u32 texture_from_file(const char* path) {
         stbi_image_free(data);
     }
 
-    return texture_id;
+    return {texture_id, nr_components == 4};
 }
 
 std::string to_string(TextureType t) {

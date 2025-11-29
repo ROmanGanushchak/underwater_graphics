@@ -108,6 +108,11 @@ namespace ppgso {
      */
     void setUniform(const std::string &name, glm::mat3 matrix) const;
 
+    // ----------------
+    // CUSTOM
+    void setUniform(const std::string &name, int val) const; 
+    void setUniform(const std::string &name, bool val) const;
+
   private:
     GLuint program;
   };

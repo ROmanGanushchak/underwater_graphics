@@ -1,4 +1,5 @@
 #include "renderable.h"
+#include "lights/light_system.h"
 #include "mesh/mesh.h"
 
 Renderable::Renderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_count)
@@ -13,10 +14,11 @@ Renderable::Renderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_co
 
     setup_instance_buffer(max_count);    
     models.reserve(max_count);
+    this->has_transparent = mesh->has_transparent;
 }
 
 void Renderable::add_model(const mat4& model) {
-    assert(models.size() != max_model_cnt - 1);
+    assert(models.size() != max_model_cnt);
     models.push_back(model);
 }
 
@@ -38,9 +40,42 @@ void Renderable::setup_instance_buffer(u32 max_count) {
     glBindVertexArray(0);
 }
 
-void Renderable::render() const {
+void Renderable::render_single(LightSystem& light, mat4 model) {
+    shader->use();
+    shader->setUniform("useTexture", mesh->is_tex);
+    shader->setUniform("materialColor", mesh->color);
+    shader->setUniform("isBumpMap", mesh->has_bump);
+    light.apply(*shader);
+    
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferSubData(
+        GL_ARRAY_BUFFER,
+        0,
+        1 * sizeof(glm::mat4),
+        &model
+    );
+
+    mesh->bind_textures(*shader);
+
+    glBindVertexArray(vao);
+    glDrawElements(
+        GL_TRIANGLES,
+        mesh->indices.size(),
+        GL_UNSIGNED_INT,
+        nullptr
+    );
+
+    glBindVertexArray(0);
+    glActiveTexture(GL_TEXTURE0);
+}
+
+void Renderable::render(LightSystem& light) const {
     if (models.empty()) return;
     shader->use();
+    shader->setUniform("useTexture", mesh->is_tex);
+    shader->setUniform("materialColor", mesh->color);
+    shader->setUniform("isBumpMap", mesh->has_bump);
+    light.apply(*shader);
     
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferSubData(
@@ -51,7 +86,7 @@ void Renderable::render() const {
     );
 
     mesh->bind_textures(*shader);
-    
+
     glBindVertexArray(vao);
     glDrawElementsInstanced(
         GL_TRIANGLES,

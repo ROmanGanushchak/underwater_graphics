@@ -4,9 +4,10 @@ out vec4 FragColor;
 in vec2 TexCoords;
 in vec3 FragPos;
 in vec3 Normal;
+in mat3 TBN;
 
 uniform sampler2D texture_diffuse1;
-uniform sampler2D texture_diffuse2;
+uniform sampler2D texture_normal1;
 
 #define MAX_LIGHTS 128
 uniform vec3 lightPos[MAX_LIGHTS];
@@ -19,12 +20,23 @@ uniform float spotInnerCutoff[MAX_LIGHTS]; // in radians or cos(angle)
 uniform float spotOuterCutoff[MAX_LIGHTS]; // radians or cos()
 uniform int numLights;
 
+uniform bool isBumpMap;
+
+// for non texture meshes
+uniform bool useTexture;
+uniform vec4 materialColor;
+
 void main() {
-    vec3 norm = normalize(Normal);
+    vec3 norm;
+    if (isBumpMap) {
+        norm = texture(texture_normal1, TexCoords).rgb*2.0 - 1.0;
+        norm = normalize(TBN * norm);
+    } else {
+        norm = normalize(Normal);
+    }
     vec3 result = vec3(0.0);
     
     for(int i = 0; i < numLights && i < MAX_LIGHTS; ++i) {
-
         vec3 lightDir;
 
         if (lightType[i] == 0) {
@@ -68,6 +80,18 @@ void main() {
     vec3 ambient = vec3(0.1);
     result += ambient;
     
-    vec3 texColor = texture(texture_diffuse1, TexCoords).rgb;
-    FragColor = vec4(result * texColor, 1.0);
+    vec3 tex;
+    float finalAlpha = materialColor.a;
+    if (useTexture) {
+        vec4 t = texture(texture_diffuse1, TexCoords);
+        tex = t.rgb;
+        if (t.a != 1) {
+            finalAlpha = t.a;
+        }
+    } else {
+        tex = materialColor.rgb;
+        finalAlpha = materialColor.a;
+    }
+    // FragColor = vec4(abs(Normal), 1.0);
+    FragColor = vec4(result*tex, finalAlpha);
 }

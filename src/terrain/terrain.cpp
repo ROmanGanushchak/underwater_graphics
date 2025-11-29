@@ -10,12 +10,13 @@ f32 get_height(f32 x, f32 y, f32 max_height, f32 seed) {
     f32 region = stb_perlin_noise3(x * 0.01f, y * 0.01f, seed+1, 0, 0, 0);  // big zones
     f32 detail = stb_perlin_noise3(x * 0.2f,  y * 0.2f,  seed-1, 0, 0, 0);  // fast changes
     region = pow(region, 2);
+    detail = detail;
     // sudden slopes
     // f32 slope = stb_perlin_noise3(x * 0.1f, y * 0.1f, seed-10, 0, 0, 0);
     // slope = (slope + 1.0f) * 0.5f;
     // slope = pow(slope, 12.0f) * 40;
 
-    f32 n = region * 50 + detail; // + slope
+    f32 n = region * 50 + detail/3; // + slope
     return n;
 }
 

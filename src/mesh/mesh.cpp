@@ -16,6 +16,14 @@ void Vertex::setup_vertix_attributes() {
     glEnableVertexAttribArray(2);
     glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE,
         sizeof(Vertex), (void*)offsetof(Vertex, uv));
+    
+    glEnableVertexAttribArray(3);
+    glVertexAttribPointer(3, 3, GL_FLOAT, GL_FALSE,
+        sizeof(Vertex), (void*)offsetof(Vertex, tan));
+    
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 3, GL_FLOAT, GL_FALSE,
+        sizeof(Vertex), (void*)offsetof(Vertex, bitan));
 }
 
 void Mesh::render(const ppgso::Shader& shader) const {
@@ -39,23 +47,22 @@ void Mesh::bind_textures(const ppgso::Shader& shader) const {
         glActiveTexture(GL_TEXTURE0 + i);
         u32 number;
         switch (textures[i]->type) {
-            case TextureType::DIFFUSE:
+        case TextureType::DIFFUSE:
             number = diffuse_nr++;
             break;
-            case TextureType::SPECULAR:
+        case TextureType::SPECULAR:
             number = specular_nr++;
             break;
-            case TextureType::NORMAL:
+        case TextureType::NORMAL:
             number = normal_nr++;
             break;
-            case TextureType::HEIGHT:
+        case TextureType::HEIGHT:
             number = height_nr++;
             break;
         };
         
         std::string uniform_name = to_string(textures[i]->type) + std::to_string(number);
-        shader.setUniform(uniform_name, i);
-        
+        shader.setUniform(uniform_name, (i32)i);
         glBindTexture(GL_TEXTURE_2D, textures[i]->id);
     }
 }
@@ -70,7 +77,7 @@ void Mesh::setup_mesh() {
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), &vertices[0], GL_STATIC_DRAW);  
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(unsigned int), &indices[0], GL_STATIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(u32), &indices[0], GL_STATIC_DRAW);
 
     Vertex::setup_vertix_attributes();
     

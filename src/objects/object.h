@@ -7,7 +7,6 @@
 
 class Mash;
 class Renderable;
-using ToRender = std::map<std::pair<const Mesh*, const ppgso::Shader*>, Renderable>;
 
 class Object {
 public:

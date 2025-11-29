@@ -17,7 +17,6 @@ struct MeshBuffers {
     MeshBuffers(u32 vao, u32 vbo, u32 ebo) : 
         vao(vao), vbo(vbo), ebo(ebo) {}
     void destroy() {
-        // printf("mb deconstroct\n");
         glDeleteVertexArrays(1, &vao);
         glDeleteBuffers(1, &vbo);
         glDeleteBuffers(1, &ebo);

@@ -18,10 +18,11 @@ public:
     std::string path;
     TextureType type;
     u32 id;
+    bool has_alpha;
 
     static TextureMapper mapper;
-    Texture(u32 id, TextureType type, std::string path) : 
-        path(path), type(type), id(id) {}
+    Texture(u32 id, TextureType type, std::string path, bool has_alpha=false) : 
+        path(path), type(type), id(id), has_alpha(has_alpha) {}
 };
 
 class TextureMapper {

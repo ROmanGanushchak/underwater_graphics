@@ -2,13 +2,13 @@
 	- (2b) Objekty ako unikátne 3D polygonálne modely {just some 3d object} [!Done]
 	- (2b) Unikátne mapovanie textúr pomocou UV koordinátov na 3D objekt [!Done]
 	- (2b) Efektívne inštancovanie 3D objektu: zobrazenie aspoň 5000 inštancií za použitia OpenGL inštancovania [!Done](needs testing on smaller objects)
-	- (2b) Priesvitné objekty {transparent objects}
+	- (2b) Priesvitné objekty {transparent objects} [Almost Done]
 		- Správne vykreslenie priesvitných a nepriesvitných objektov v jednej
 			scéne - napr. usporiadať priesvitné objekty a vykreslovať ich od
 			najvzdialenejších po najbližšie ku kamere
-	- (1b) Objekt s využitím hrbolatej textúry (normal mapping) {something with outcoming things in a texture}
+	- (1b) Objekt s využitím hrbolatej textúry (normal mapping) {something with outcoming things in a texture} [!Done]
 - [8b] Scéna
-	- (2b) Procedurálne generovaná scéna
+	- (2b) Procedurálne generovaná scéna [!Done]
 		- Obmedzenia a lokácia objektov definovaná (ne-)deterministickým algoritmom a/alebo na základe dátovej štruktúry
 	- (4b) Hierarchická reprezentácia scény
 		- Každá scéna bude mať logické priestorové usporiadanie (napr. podlaha, pozadie, obloha, strop, steny...) implementované pomocou grafu scény, ktorý bude implementovaný min. ako stromová dátová štruktúra

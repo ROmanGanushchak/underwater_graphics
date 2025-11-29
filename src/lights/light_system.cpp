@@ -18,7 +18,7 @@ void LightSystem::apply(const ppgso::Shader &shader) {
     
     GLint numLightsLoc = glGetUniformLocation(program, "numLights");
     if(numLightsLoc != -1) {
-        glUniform1i(numLightsLoc, (int)light_map.size());
+        glUniform1i(numLightsLoc, (i32)light_map.size());
     } else {
         std::cout << "WARNING: Could not find uniform numLights" << std::endl;
     }

@@ -7,15 +7,18 @@
 // based on https://learnopengl.com/Model-Loading/Mesh
 
 // ToDo change design so vertexs might be different for different objects
-const u32 VERTEX_ATTRIB_CNT = 3;
+const u32 VERTEX_ATTRIB_CNT = 5;
 struct Vertex {
     vec3 pos;
     vec3 norm;
     vec2 uv;
+    vec3 tan;
+    vec3 bitan;
     Vertex(vec3 pos) : pos(pos), norm(0, 1, 0), uv(0, 0) {}
     Vertex(vec3 pos, vec3 norm, vec2 uv) : pos(pos), norm(norm), uv(uv) {}
     Vertex(f32 x, f32 y, f32 z, f32 nx, f32 ny, f32 nz, f32 u, f32 v)
-        : pos(x, y, z), norm(nx, ny, nz), uv(u, v) {}
+        : pos(x, y, z), norm(nx, ny, nz), uv(u, v)
+        , tan(0), bitan(0) {}
     Vertex() {}
     static void setup_vertix_attributes();
 };
@@ -28,13 +31,19 @@ public:
     std::vector<Vertex> vertices;
     std::vector<u32> indices;
     std::vector<Texture*> textures;
+    vec4 color;
     u32 vao;
+    bool has_transparent;
+    bool is_tex;
+    bool has_bump;
 
-    Mesh(std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<Texture*> textures) {
-        this->vertices = std::move(vertices);
-        this->indices = std::move(indices);
-        this->textures = std::move(textures);
-
+    Mesh(std::vector<Vertex> vertices, std::vector<u32> indices, std::vector<Texture*> textures, vec4 color=vec4(1.0f), bool is_tex=true, bool has_transparent=false)
+        : color(color), has_transparent(has_transparent), is_tex(is_tex)
+        , vertices(std::move(vertices))
+        , indices(std::move(indices))
+        , textures(std::move(textures))
+        , has_bump(false)
+    {
         setup_mesh();
     }
     Mesh() {} // creates unusable mesh, has to be reinisialized

@@ -56,7 +56,11 @@ mat4 ai_mat4_to_glm(const aiMatrix4x4& m) {
 
 void Model::load_model(const std::string &path) {
     Assimp::Importer importer;
-    const aiScene* scene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
+    const aiScene* scene = importer.ReadFile(path, 
+        aiProcess_Triangulate 
+        | aiProcess_GenSmoothNormals
+        | aiProcess_FlipUVs 
+        | aiProcess_CalcTangentSpace);
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
         std::cout << "Error during model loading: " << importer.GetErrorString() << std::endl;
         return;
@@ -114,6 +118,27 @@ Mesh Model::process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform) {
             );
         else
             vertex.uv = glm::vec2(0.0f, 0.0f);
+
+        if (mesh->mTangents) {
+            vec3 T = vec3(
+                mesh->mTangents[i].x,
+                mesh->mTangents[i].y,
+                mesh->mTangents[i].z
+            );
+            vertex.tan = normalize(normal_transform * T);
+            vertex.tan = normalize(vertex.tan - vertex.norm * dot(vertex.tan, vertex.norm));
+        } else
+            vertex.tan = vec3(1, 0, 0);
+
+        if (mesh->mBitangents) {
+            vec3 B = vec3(
+                mesh->mBitangents[i].x,
+                mesh->mBitangents[i].y,
+                mesh->mBitangents[i].z
+            );
+            vertex.bitan = normalize(normal_transform * B);
+        } else
+            vertex.bitan = vec3(0, 1, 0);
         
         vertices.push_back(vertex);
     }
@@ -124,9 +149,11 @@ Mesh Model::process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform) {
             indices.push_back(face.mIndices[j]);        
     }
     aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];    
-    
     std::vector<Texture*> diffuse_maps = load_material_textures(material, aiTextureType_DIFFUSE, TextureType::DIFFUSE);
     textures.insert(textures.end(), diffuse_maps.begin(), diffuse_maps.end());
+    bool has_transparent = false;
+    for (auto t : diffuse_maps)
+        has_transparent |= t->has_alpha;
 
     std::vector<Texture*> specular_maps = load_material_textures(material, aiTextureType_SPECULAR, TextureType::SPECULAR);
     textures.insert(textures.end(), specular_maps.begin(), specular_maps.end());
@@ -136,8 +163,25 @@ Mesh Model::process_mesh(aiMesh *mesh, const aiScene *scene, mat4 transform) {
 
     std::vector<Texture*> height_maps = load_material_textures(material, aiTextureType_AMBIENT, TextureType::HEIGHT);
     textures.insert(textures.end(), height_maps.begin(), height_maps.end());
-    
-    return Mesh(vertices, indices, textures);
+        
+    vec4 fallback_color = vec4(1.0f);
+    aiColor4D color;
+    if (AI_SUCCESS == material->Get(AI_MATKEY_COLOR_DIFFUSE, color))
+        fallback_color = vec4(color.r, color.g, color.b, color.a);
+
+    f32 opacity = 1.0f;
+    if (AI_SUCCESS == material->Get(AI_MATKEY_OPACITY, opacity))
+        fallback_color.a *= opacity;
+
+    has_transparent |= fallback_color.a < 1;
+
+    bool has_bump = !normal_maps.empty() 
+        && mesh->mTangents != nullptr && mesh->mBitangents != nullptr
+        && mesh->mTextureCoords[0] != nullptr;
+
+    Mesh out_mesh(vertices, indices, textures, fallback_color, !diffuse_maps.empty(), has_transparent);
+    out_mesh.has_bump = has_bump;
+    return out_mesh;
 }
 
 std::vector<Texture*> Model::load_material_textures(

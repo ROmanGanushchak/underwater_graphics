@@ -6,7 +6,7 @@
 
 class Camera {
 private:
-    float fov, ratio, near, far;
+    f32 fov, ratio, near, far;
 protected:
     f32 yaw = -90.0f;
     f32 pitch = 0.0f;
@@ -39,5 +39,5 @@ public:
     void handle_rotate(f32 xoff, f32 yoff);
     void handle_move(f32 dt);
 
-    vec3 get_front() { return front; }
+    vec3 get_front() const { return front; }
 };

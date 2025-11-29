@@ -142,6 +142,7 @@ set(SRC_SOURCES STATIC
   src/lights/light_system.cpp
   src/lights/directional_light.cpp
   src/lights/spot_light.cpp
+  src/scene.cpp
 )
 add_library(src STATIC 
     ${SRC_SOURCES}

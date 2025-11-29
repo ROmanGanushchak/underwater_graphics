@@ -21,13 +21,7 @@
 
 #include "camera/camera.h"
 #include "camera/animated_camera.h"
-#include "terrain/terrain.h"
-#include "mesh/renderable.h"
-#include "objects/axis.h"
-#include "objects/cyclop.h"
-#include "objects/sky_box.h"
-#include "lights/light_system.h"
-#include "lights/spot_light.h"
+#include "scene.h"
 #include "types.h"
 
 const u32 WIDTH = 912, HEIGHT = 628;
@@ -36,46 +30,13 @@ const f64 TARGET_FRAME_TIME = 1.0 / MAX_FPS;
 
 class MainWindow : public ppgso::Window {
 private:
-    TerrainMesh terrain;
+    Scene scene;
     std::unique_ptr<Camera> camera;
-    Axis axis;
-    ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
-    ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
-    Model backpack;
-    LightSystem light_system;
-    i32 cam_light_index;
-    ppgso::Shader batch_shader = {batch_vert_glsl, first_uv_frag_glsl};
-    std::vector<Cyclop> cyclops;
-    SkyBox skybox;
-    f32 dt = 0;
     bool cursor_lock = true;
-    ToRender rs;
 public:
     MainWindow(std::vector<KeyFrame> frames) : 
-        Window{"UWater", WIDTH, HEIGHT}
-        , backpack("backpack/backpack.obj")
-        , light_system()
-        , skybox({"skybox/nx.png", "skybox/px.png", "skybox/py.png", "skybox/ny.png", "skybox/nz.png", "skybox/pz.png"})
+        Window{"UWater", WIDTH, HEIGHT} 
     {
-        // light_system.add_light(new LightSource{{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
-        // light_system.add_light(new LightSource{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
-        light_system.add_light(new DirectionalLight{vec3{0.0f,15.0f,0.0f},vec3{1.0f}, {-0.5f, -1.0f, -0.5f}, 1.0f, 250.0f});
-        cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
-        
-        // initialize 5000 cyclop for test
-        for (int i=0; i<50; i++) {
-            for (int j=0; j<10; j++) {
-                Cyclop c;
-                c.position = vec3(20*(i-25), 0, 50*(j-5));
-                c.update(0);
-                cyclops.push_back(std::move(c));
-            }
-        }
-
-        for (auto& c : cyclops) {
-            c.render(batch_shader, rs);
-        }
-
         if (frames.size())
             camera = std::make_unique<AnimatedCamera>(frames);
         else 
@@ -105,51 +66,14 @@ public:
     void onIdle() override {
         static f64 time = glfwGetTime();
         f64 cur_time = glfwGetTime();
-        dt = (f32)(cur_time - time);
+        f32 dt = (f32)(cur_time - time);
         time = cur_time;
         
         camera->handle_move(dt);
         camera->update(dt);
-
-
-        // Make the main light follow the camera
-        if (light_system.light_map.find(cam_light_index) != light_system.light_map.end()){
-            light_system.light_map.at(cam_light_index)->position = camera->position;
-            light_system.light_map.at(cam_light_index)->set_direction(glm::normalize(camera->get_front()));
-        }
         
-
-        glClearColor(.1f,.1f,.1f,1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glEnable(GL_DEPTH_TEST);
-        glDepthFunc(GL_LESS);
-
-        backpack_shader.use();
-        backpack_shader.setUniform("view", camera->viewMatrix);
-        backpack_shader.setUniform("projection", camera->projectionMatrix);
-
-        light_system.apply(backpack_shader);
-
-        backpack.render(backpack_shader);
-        backpack_shader.setUniform("model", mat4(1));
-        terrain.render(backpack_shader);
-        
-        batch_shader.use();
-        batch_shader.setUniform("view", camera->viewMatrix);
-        batch_shader.setUniform("projection", camera->projectionMatrix);
-
-        assert(rs.size() == 13);
-        // for (auto& r : rs) {
-        //     r.second.render();
-        // }
-
-        axis_shader.use();
-        axis_shader.setUniform("ViewMatrix", camera->viewMatrix);
-        axis_shader.setUniform("ProjectionMatrix", camera->projectionMatrix);
-        axis_shader.setUniform("ModelMatrix", mat4(1));
-        axis.render();
-
-        skybox.render(camera->viewMatrix, camera->projectionMatrix);
+        scene.update(*camera, dt);
+        scene.render(*camera);
     }
 private:
     void onKey(i32 key, i32 scanCode, i32 action, i32 mods) override {
