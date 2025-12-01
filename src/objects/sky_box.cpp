@@ -112,3 +112,7 @@ void SkyBox::render(mat4 view, mat4 projection) {
     glDepthFunc(GL_LESS);
     glDepthMask(GL_TRUE);
 }
+
+u32 SkyBox::get_texture() const {
+    return texture_id;
+}

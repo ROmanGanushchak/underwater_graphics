@@ -13,7 +13,7 @@
 #include "objects/axis.h"
 #include "objects/cyclop.h"
 #include "objects/sky_box.h"
-#include "objects/mushtree.h"
+#include "water/surface.h"
 #include "lights/light_system.h"
 #include "types.h"
 
@@ -34,4 +34,5 @@ private:
     i32 cam_light_index;
     LightSystem light_system;
     Mesh bump_test;
+    WaterSurface wsurface;
 };

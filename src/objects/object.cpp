@@ -11,11 +11,10 @@ Object::Object(Object&& other) noexcept
         scale(other.scale),
         model_matrix(other.model_matrix),
         parent(other.parent),
-        childs(std::move(other.childs))   // safe, vector<unique_ptr> has move
+        childs(std::move(other.childs))
 {
     other.parent = nullptr;
 }
-
 
 void Object::add_child(std::unique_ptr<Object> child) {
     child->parent = this;

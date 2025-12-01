@@ -8,6 +8,7 @@ public:
     // order right, left, top, bottom, front, back
     SkyBox(const std::vector<std::string>& faces);
     void render(mat4 view, mat4 projection);
+    u32 get_texture() const;
 private:
     ppgso::Shader shader;
     u32 vao, vbo;
