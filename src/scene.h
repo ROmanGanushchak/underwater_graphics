@@ -6,6 +6,8 @@
 #include <shaders/first_uv_frag_glsl.h>
 #include <shaders/first_uv_vert_glsl.h>
 #include <shaders/batch_vert_glsl.h>
+#include <shaders/depth_frag_glsl.h>
+#include <shaders/depth_vert_glsl.h>
 
 #include "camera/camera.h"
 #include "terrain/terrain.h"
@@ -22,16 +24,28 @@ public:
     Scene();
     void update(Camera& camera, f32 dt);
     void render(const Camera& camera);
+
+    static void static_render_depth_callback(const mat4& lightSpaceMatrix) {
+        if (s_current_scene) {
+            s_current_scene->render_depth_pass(lightSpaceMatrix);
+        }
+    }
+
 private:
+    static Scene* s_current_scene;  // Static pointer for callback
+    void render_depth_pass(const mat4& lightSpaceMatrix);  // Helper method
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
     ppgso::Shader batch_shader = {batch_vert_glsl, first_uv_frag_glsl};
+    ppgso::Shader depth_shader = {depth_vert_glsl, depth_frag_glsl};
     std::vector<Cyclop> cyclops;
     TerrainMesh terrain;
     Axis axis;
     SkyBox skybox;
     ToRender rs;
-    i32 cam_light_index;
+    i32 cam_light_index = -1;
     LightSystem light_system;
     Mesh bump_test;
+    Mesh bump_test1;
+    Mesh bump_test2;
 };

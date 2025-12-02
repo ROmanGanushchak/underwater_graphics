@@ -85,14 +85,11 @@ endif ()
 #
 
 set(PPGSO_SHADER_SRC
-        #shader/color_vert.glsl shader/color_frag.glsl
-        #shader/convolution_vert.glsl shader/convolution_frag.glsl
-        #shader/diffuse_vert.glsl shader/diffuse_frag.glsl
-        #shader/texture_vert.glsl shader/texture_frag.glsl
         shader/axis_frag.glsl shader/axis_vert.glsl
         shader/first_uv_frag.glsl shader/first_uv_vert.glsl
         shader/batch_vert.glsl
         shader/skybox_vert.glsl shader/skybox_frag.glsl
+        shader/depth_vert.glsl shader/depth_frag.glsl
         )
 add_resources(shaders ${PPGSO_SHADER_SRC})
 
