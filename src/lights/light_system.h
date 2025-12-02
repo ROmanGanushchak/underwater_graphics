@@ -13,5 +13,6 @@ public:
 
     i32 add_light(LightSource* light);
 
+    void render_shadow_maps(void (*render_callback)(const mat4&));
     void apply(const ppgso::Shader &shader);
 };

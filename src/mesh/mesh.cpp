@@ -99,3 +99,10 @@ void MeshMapper::set(const std::string& id, std::unique_ptr<Mesh> mesh) {
 void MeshMapper::clean_up() {
     mapper.clear();
 }
+
+
+void Mesh::render_depth_only(const ppgso::Shader& shader) const {
+    glBindVertexArray(vao);
+    glDrawElements(GL_TRIANGLES, indices.size(), GL_UNSIGNED_INT, 0);
+    glBindVertexArray(0);
+}

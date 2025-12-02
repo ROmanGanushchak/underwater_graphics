@@ -1,7 +1,11 @@
 #include <shaders/water_surface_vert_glsl.h>
 #include <shaders/water_surface_frag_glsl.h>
 #include <vector>
-#include "glm/detail/func_geometric.hpp"
+
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/glm.hpp>
+#include <glm/gtx/norm.hpp>
+#include <glm/gtx/vector_angle.hpp>
 #include "mesh/mesh_buffers.h"
 #include "shader.h"
 #include "types.h"
