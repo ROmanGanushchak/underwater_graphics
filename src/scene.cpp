@@ -183,27 +183,6 @@ void Scene::render(const Camera& camera) {
     glDisable(GL_BLEND);
 }
 
-const std::vector<Wave> waves = {
-    Wave(0.22f,  25.0f, 1.0f, glm::normalize(vec2( 1.0f, 0.0f))),
-    Wave(0.19f,  16.0f, 1.5f, glm::normalize(vec2(-0.5f, 0.8f))),
-    Wave(0.16f,  12.0f, 1.8f, glm::normalize(vec2(0.3f, -1.0f))),
-    Wave(0.14f,  35.0f, 0.5f, glm::normalize(vec2(-1.0f, -0.2f))),
-    Wave(0.12f,   8.0f, 2.3f, glm::normalize(vec2(0.9f, 0.4f))),
-    Wave(0.10f,  28.0f, 1.0f, glm::normalize(vec2(-0.3f, -1.0f))),
-    Wave(0.09f,  20.0f, 1.3f, glm::normalize(vec2(0.1f, 1.0f))),
-    Wave(0.08f,   6.0f, 2.8f, glm::normalize(vec2(-0.7f, 0.7f))),
-    Wave(0.07f,  14.0f, 1.9f, glm::normalize(vec2(0.5f, -0.9f))),
-    Wave(0.05f,  40.0f, 0.7f, glm::normalize(vec2(-0.9f, 0.0f))),
-    Wave(0.04f,  10.0f, 2.4f, glm::normalize(vec2(0.8f, 0.2f))),
-    Wave(0.035f,  5.5f, 3.2f, glm::normalize(vec2(-0.4f, -1.0f))),
-    Wave(0.03f,  18.0f, 1.5f, glm::normalize(vec2( 0.2f,  1.0f))),
-    Wave(0.025f,  9.0f, 2.6f, glm::normalize(vec2(-0.6f,  0.8f))),
-    Wave(0.02f,   4.0f, 3.5f, glm::normalize(vec2( 0.7f, -0.4f))),
-    Wave(0.018f,  3.2f, 3.8f, glm::normalize(vec2(-0.3f,  0.9f)))
-};
-
-
-
 Scene* Scene::s_current_scene = nullptr;
 void Scene::render_depth_pass(const mat4& lightSpaceMatrix) {
     depth_shader.use();
@@ -222,3 +201,22 @@ void Scene::render_depth_pass(const mat4& lightSpaceMatrix) {
         }
     }
 }
+
+const std::vector<Wave> waves = {
+    Wave(0.22f,  25.0f, 1.0f, glm::normalize(vec2( 1.0f, 0.0f))),
+    Wave(0.19f,  16.0f, 1.5f, glm::normalize(vec2(-0.5f, 0.8f))),
+    Wave(0.16f,  12.0f, 1.8f, glm::normalize(vec2(0.3f, -1.0f))),
+    Wave(0.14f,  35.0f, 0.5f, glm::normalize(vec2(-1.0f, -0.2f))),
+    Wave(0.12f,   8.0f, 2.3f, glm::normalize(vec2(0.9f, 0.4f))),
+    Wave(0.10f,  28.0f, 1.0f, glm::normalize(vec2(-0.3f, -1.0f))),
+    Wave(0.09f,  20.0f, 1.3f, glm::normalize(vec2(0.1f, 1.0f))),
+    Wave(0.08f,   6.0f, 2.8f, glm::normalize(vec2(-0.7f, 0.7f))),
+    Wave(0.07f,  14.0f, 1.9f, glm::normalize(vec2(0.5f, -0.9f))),
+    Wave(0.05f,  40.0f, 0.7f, glm::normalize(vec2(-0.9f, 0.0f))),
+    Wave(0.04f,  10.0f, 2.4f, glm::normalize(vec2(0.8f, 0.2f))),
+    Wave(0.035f,  5.5f, 3.2f, glm::normalize(vec2(-0.4f, -1.0f))),
+    Wave(0.03f,  18.0f, 1.5f, glm::normalize(vec2( 0.2f,  1.0f))),
+    Wave(0.025f,  9.0f, 2.6f, glm::normalize(vec2(-0.6f,  0.8f))),
+    Wave(0.02f,   4.0f, 3.5f, glm::normalize(vec2( 0.7f, -0.4f))),
+    Wave(0.018f,  3.2f, 3.8f, glm::normalize(vec2(-0.3f,  0.9f)))
+};
