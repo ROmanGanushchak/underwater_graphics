@@ -14,10 +14,18 @@ protected:
     vec3 up = vec3(0, 1, 0);
     vec3 get_direction(f32 yaw, f32 pitch);
 public:
+    f32 water_level = 0.0f;
     static const f32 PROJECTION_NONE;
     i32 keyboard[1024] = {};
     mat4 viewMatrix{1.0f};
     mat4 projectionMatrix{1.0f};
+
+    u32 post_fbo = 0;
+    u32 post_rbo = 0;
+    u32 post_tex = 0;
+
+    u32 quad_vao = 0;
+    u32 quad_vbo = 0;
 
     vec3 position = vec3(0, 0, 1);
 

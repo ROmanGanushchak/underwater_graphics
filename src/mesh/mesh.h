@@ -51,6 +51,8 @@ public:
     void render(const ppgso::Shader& shader) const;
     u32 get_vbo() const { return vbo; }
     u32 get_ebo() const { return ebo; }
+
+    void render_depth_only(const ppgso::Shader& shader) const;
 private:
     u32 vbo, ebo;
     void setup_mesh();

@@ -5,6 +5,7 @@
 #include "objects/fish_group.h"
 #include "water/surface.h"
 
+
 extern const std::vector<Wave> waves;
 
 Scene::Scene()
@@ -13,14 +14,20 @@ Scene::Scene()
     , terrain(1, -120, 120)
     , fish_group(10, vec3(4, 4, 4))
 {
-    // light_system.add_light(new LightSource{{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
-    // light_system.add_light(new LightSource{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
-    light_system.add_light(new DirectionalLight{vec3{0.0f,15.0f,0.0f},vec3{1.0f}, {-0.5f, -1.0f, -0.5f}, 1.0f, 250.0f});
-    cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
+    // light_system.add_light(new SpotLight{{-3.110998f, 5.482985f, 3.004086f}, {1.0f, 0.0f, 0.0f}, {-0.474693f, 0.751840f, 0.457605f,}, 1.0f, 45.0f, 30.0f});
+    // light_system.add_light(new LightSource{{1.698452f, 9.264010f, -34.224136f}, {1.0f, 0.0f, 0.0f}, 1.0f, 45.0f});
+    light_system.add_light(new DirectionalLight{vec3{0.0f},vec3{1.0f}, {0.0f, -1.0f, -0.5f}, 1.0f, 250.0f});
+    // cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
 
     cyclops.emplace_back();
     cyclops.back().position = vec3(10, 0, 10);
     cyclops.back().update(0);
+    cyclops.back().render(batch_shader, rs);
+
+
+    // cyclops.emplace_back();
+    // cyclops.back().position = vec3(20, 0, 10);
+    // cyclops.back().update(0);
     // cyclops.back().render(batch_shader, rs);
 
     vec3 norm(0, 1, 0);
@@ -49,6 +56,28 @@ Scene::Scene()
         indices,
         {diffuse, normal}
     );
+    std::vector<Vertex> verts1 = {
+        Vertex({-1.0f, 1.0f, 1.0f}, norm, {0,1}),
+        Vertex({ -1.0f, 1.0f, -1.0f}, norm, {0,0}),
+        Vertex({ 1.0f, 1.0f,  -1.0f}, norm, {1,0}),
+        Vertex({1.0f, 1.0f,  1.0f}, norm, {1,1}),
+    };
+    bump_test1 = Mesh(
+        verts1,
+        indices,
+        {diffuse, normal}
+    );
+    std::vector<Vertex> verts2 = {
+        Vertex({-1.0f, 2.0f, 1.0f}, norm, {0,1}),
+        Vertex({ -1.0f, 2.0f, -1.0f}, norm, {0,0}),
+        Vertex({ 1.0f, 2.0f,  -1.0f}, norm, {1,0}),
+        Vertex({1.0f, 2.0f,  1.0f}, norm, {1,1}),
+    };
+    bump_test2 = Mesh(
+        verts2,
+        indices,
+        {diffuse, normal}
+    );
     bump_test.has_bump = true;
     
     wsurface.set_waves(waves);
@@ -65,26 +94,43 @@ void Scene::update(Camera& camera, f32 dt) {
     wsurface.update(time);
     
     fish_group.update(dt);
+
+    particle_test.update(dt);
 }
 
 void Scene::render(const Camera& camera) {
     f64 time = glfwGetTime();
     if (light_system.light_map.find(cam_light_index) != light_system.light_map.end()){
         light_system.light_map.at(cam_light_index)->position = camera.position;
-        light_system.light_map.at(cam_light_index)->set_direction(glm::normalize(camera.get_front()));
+        light_system.light_map.at(cam_light_index)->set_direction(-glm::normalize(camera.get_front()));
+        // auto pos = camera.position;
+        // auto dir = glm::normalize(camera.get_front());
+        // printf("Pos: %ff, %ff, %ff\nDir: %ff, %ff, %ff\n", pos.x, pos.y, pos.z, dir.x, dir.y, dir.z);
     }
 
+    for (auto& r : rs) {
+        r.second->clean_one_frame_models();
+    }
+    // one-time renders have to go after clean
+    
+    s_current_scene = this;
+    light_system.render_shadow_maps(&Scene::static_render_depth_callback);
+    s_current_scene = nullptr;
+    
+    glBindFramebuffer(GL_FRAMEBUFFER, camera.post_fbo);
+    glViewport(0, 0, 912, 628);
+    glClearColor(.1f, .1f, .1f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    glViewport(0, 0, 912, 628);
+    
     glClearColor(.1f,.1f,.1f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
     glDisable(GL_CULL_FACE);
 
-    for (auto& r : rs) {
-        r.second->clean_one_frame_models();
-    }
-
-    // wsurface.render(camera.projectionMatrix, camera.viewMatrix, camera.position, skybox.get_texture());
+    wsurface.render(camera.projectionMatrix, camera.viewMatrix, camera.position, skybox.get_texture());
 
     axis_shader.use();
     axis_shader.setUniform("ViewMatrix", camera.viewMatrix);
@@ -98,8 +144,9 @@ void Scene::render(const Camera& camera) {
     backpack_shader.setUniform("useTexture", true);
     backpack_shader.setUniform("materialColor", mat4(1));
     backpack_shader.setUniform("model", mat4(1));
+    
     light_system.apply(backpack_shader);
-    // terrain.render(backpack_shader);
+    terrain.render(backpack_shader);
 
     batch_shader.use();
     batch_shader.setUniform("view", camera.viewMatrix);
@@ -108,6 +155,12 @@ void Scene::render(const Camera& camera) {
     fish_group.render(batch_shader, rs);
 
     auto q = Renderable(&bump_test, &batch_shader, 1);
+    q.render_single(light_system, mat4(1));
+
+    q = Renderable(&bump_test1, &batch_shader, 1);
+    q.render_single(light_system, mat4(1));
+
+    q = Renderable(&bump_test2, &batch_shader, 1);
     q.render_single(light_system, mat4(1));
 
     std::vector<RenderableI*> transparents;
@@ -131,9 +184,9 @@ void Scene::render(const Camera& camera) {
 
     struct TransparentItem {
         mat4 model;
-        Renderable* renderable;
+        RenderableI* renderable;
         f32 dist;
-        TransparentItem(const mat4& model, Renderable* r, f32 dist)
+        TransparentItem(const mat4& model, RenderableI* r, f32 dist)
             : model(model), renderable(r), dist(dist) {}
     };
 
@@ -152,6 +205,52 @@ void Scene::render(const Camera& camera) {
 
 	glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
+
+
+    
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    post_shader.setUniform("is_underwater", camera.position.y <= camera.water_level);
+    
+    f32 blur_str = 2.25f;
+
+    f32 offsetX = blur_str / 912;
+    f32 offsetY = blur_str / 628;
+    
+    post_shader.setUniform("offset_x", offsetX);
+    post_shader.setUniform("offset_y", offsetY);
+
+    
+
+    post_shader.use();
+    glBindVertexArray(camera.quad_vao);
+    glDisable(GL_DEPTH_TEST);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, camera.post_tex);
+
+    glDrawArrays(GL_TRIANGLES, 0, 6);
+
+}
+
+Scene* Scene::s_current_scene = nullptr;
+void Scene::render_depth_pass(const mat4& lightSpaceMatrix) {
+    depth_shader.use();
+    depth_shader.setUniform("lightSpaceMatrix", lightSpaceMatrix);
+    
+    depth_shader.setUniform("model", mat4(1));
+    terrain.render_depth_only(depth_shader);
+    
+    depth_shader.setUniform("model", mat4(1));
+    bump_test.render_depth_only(depth_shader);
+    
+    for (auto& r : rs) {
+        for (const mat4& model : r.second->models) {
+            depth_shader.setUniform("model", model);
+            r.second->mesh->render_depth_only(depth_shader);
+        }
+    }
 }
 
 const std::vector<Wave> waves = {

@@ -3,12 +3,39 @@
 #include "mesh/mesh.h"
 #include <cassert>
 
-Renderable::Renderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_count)
-    : mesh(mesh)
-    , shader(shader)
-    , max_model_cnt(max_count)
-    , has_transparent(false)
+RenderableI::RenderableI(const Mesh* mesh, const ppgso::Shader* shader, bool has_transparent, u32 max_model_cnt)
+    : has_transparent(has_transparent)
+    , max_model_cnt(max_model_cnt)
     , to_remove_cnt(0)
+    , mesh(mesh)
+    , shader(shader) {}
+
+void RenderableI::clean_one_frame_models() {
+    if (!to_remove_cnt) return;
+    u32 org = models.size();
+    for (u32 i=0; i<models.size(); ) {
+        if (is_infs[i]) {
+            i++;
+            continue;
+        }
+        models[i] = models.back();
+        models.pop_back();
+        is_infs[i] = is_infs.back();
+        is_infs.pop_back();
+    }
+    dassert(to_remove_cnt == org-models.size());
+    to_remove_cnt = 0;
+}
+
+void RenderableI::add_model(const mat4& model, bool is_inf) {
+    assert(models.size() != max_model_cnt);
+    models.push_back(model);
+    is_infs.push_back(is_inf);
+    to_remove_cnt += !is_inf;
+}
+
+Renderable::Renderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_count)
+    : RenderableI(mesh, shader, has_transparent, max_count)
 {
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
@@ -21,13 +48,6 @@ Renderable::Renderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_co
     models.reserve(max_count);
     is_infs.reserve(max_count);
     this->has_transparent = mesh->has_transparent;
-}
-
-void Renderable::add_model(const mat4& model, bool is_inf) {
-    assert(models.size() != max_model_cnt);
-    models.push_back(model);
-    is_infs.push_back(is_inf);
-    to_remove_cnt += !is_inf;
 }
 
 void Renderable::setup_instance_buffer(u32 max_count) {
@@ -109,23 +129,6 @@ void Renderable::render(LightSystem& light, f32 t) const {
 
     glBindVertexArray(0);
     glActiveTexture(GL_TEXTURE0);
-}
-
-void Renderable::clean_one_frame_models() {
-    if (!to_remove_cnt) return;
-    u32 org = models.size();
-    for (u32 i=0; i<models.size(); ) {
-        if (is_infs[i]) {
-            i++;
-            continue;
-        }
-        models[i] = models.back();
-        models.pop_back();
-        is_infs[i] = is_infs.back();
-        is_infs.pop_back();
-    }
-    dassert(to_remove_cnt == org-models.size());
-    to_remove_cnt = 0;
 }
 
 FishRenderable::FishRenderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_count)

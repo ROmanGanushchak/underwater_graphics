@@ -34,4 +34,8 @@ public:
     void render(const ppgso::Shader &shader) {
         mesh.render(shader);
     }
+
+    void render_depth_only(const ppgso::Shader& shader) {
+        mesh.render_depth_only(shader);
+    }
 };

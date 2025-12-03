@@ -90,6 +90,8 @@ set(PPGSO_SHADER_SRC
         shader/batch_vert.glsl
         shader/skybox_vert.glsl shader/skybox_frag.glsl
         shader/water_surface_vert.glsl shader/water_surface_frag.glsl
+        shader/depth_vert.glsl shader/depth_frag.glsl
+        shader/post_shader_frag.glsl shader/post_shader_vert.glsl
         )
 add_resources(shaders ${PPGSO_SHADER_SRC})
 
@@ -142,6 +144,7 @@ set(SRC_SOURCES STATIC
   src/lights/directional_light.cpp
   src/lights/spot_light.cpp
   src/scene.cpp
+  src/particles/particle.cpp
 )
 add_library(src STATIC 
     ${SRC_SOURCES}
