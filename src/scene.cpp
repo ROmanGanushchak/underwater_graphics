@@ -1,8 +1,8 @@
 #include "scene.h"
 #include "lights/spot_light.h"
 #include "mesh/renderable.h"
-#include "objects/mushtree.h"
 #include "mesh/mesh.h"
+#include "objects/fish_group.h"
 #include "water/surface.h"
 
 extern const std::vector<Wave> waves;
@@ -11,6 +11,7 @@ Scene::Scene()
     : skybox({"skybox/nx.png", "skybox/px.png", "skybox/py.png", "skybox/ny.png", "skybox/nz.png", "skybox/pz.png"})
     , wsurface({-120.0, 120.0}, {-120.0, 120.0}, 0.5)
     , terrain(1, -120, 120)
+    , fish_group(10, vec3(4, 4, 4))
 {
     // light_system.add_light(new LightSource{{0.0f, 0.0f, -1.5f}, {1.0f, 0.0f, 0.0f}, 1.0f, 5.0f});
     // light_system.add_light(new LightSource{{0.0f, 1.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f, 5.0f});
@@ -20,7 +21,7 @@ Scene::Scene()
     cyclops.emplace_back();
     cyclops.back().position = vec3(10, 0, 10);
     cyclops.back().update(0);
-    cyclops.back().render(batch_shader, rs);
+    // cyclops.back().render(batch_shader, rs);
 
     vec3 norm(0, 1, 0);
     std::vector<Vertex> verts = {
@@ -51,14 +52,23 @@ Scene::Scene()
     bump_test.has_bump = true;
     
     wsurface.set_waves(waves);
+
+    // tree.render(batch_shader, rs);
+    fish.render(batch_shader, rs);
+
+    fish_group.position = vec3(-10, 3, -10);
+    fish_group.update(0);
 }
 
 void Scene::update(Camera& camera, f32 dt) {
     f64 time = glfwGetTime();
     wsurface.update(time);
+    
+    fish_group.update(dt);
 }
 
 void Scene::render(const Camera& camera) {
+    f64 time = glfwGetTime();
     if (light_system.light_map.find(cam_light_index) != light_system.light_map.end()){
         light_system.light_map.at(cam_light_index)->position = camera.position;
         light_system.light_map.at(cam_light_index)->set_direction(glm::normalize(camera.get_front()));
@@ -70,7 +80,11 @@ void Scene::render(const Camera& camera) {
     glDepthFunc(GL_LESS);
     glDisable(GL_CULL_FACE);
 
-    wsurface.render(camera.projectionMatrix, camera.viewMatrix, camera.position, skybox.get_texture());
+    for (auto& r : rs) {
+        r.second->clean_one_frame_models();
+    }
+
+    // wsurface.render(camera.projectionMatrix, camera.viewMatrix, camera.position, skybox.get_texture());
 
     axis_shader.use();
     axis_shader.setUniform("ViewMatrix", camera.viewMatrix);
@@ -85,21 +99,23 @@ void Scene::render(const Camera& camera) {
     backpack_shader.setUniform("materialColor", mat4(1));
     backpack_shader.setUniform("model", mat4(1));
     light_system.apply(backpack_shader);
-    terrain.render(backpack_shader);
+    // terrain.render(backpack_shader);
 
     batch_shader.use();
     batch_shader.setUniform("view", camera.viewMatrix);
     batch_shader.setUniform("projection", camera.projectionMatrix);
+    batch_shader.setUniform("isFishAnimation", false);
+    fish_group.render(batch_shader, rs);
 
     auto q = Renderable(&bump_test, &batch_shader, 1);
     q.render_single(light_system, mat4(1));
 
     std::vector<Renderable*> transparents;
     for (auto& r : rs) {
-        if (r.second.has_transparent)
-            transparents.push_back(&r.second);
+        if (r.second->has_transparent)
+            transparents.push_back(r.second.get());
         else 
-            r.second.render(light_system);
+            r.second->render(light_system, (f32)time);
     }
 
     // all non-transparent object rendered
@@ -139,20 +155,20 @@ void Scene::render(const Camera& camera) {
 }
 
 const std::vector<Wave> waves = {
-    Wave(0.22f,  25.0f, 1.0f, glm::normalize(vec2( 1.0f, 0.0f))),
-    Wave(0.19f,  16.0f, 1.5f, glm::normalize(vec2(-0.5f, 0.8f))),
-    Wave(0.16f,  12.0f, 1.8f, glm::normalize(vec2(0.3f, -1.0f))),
-    Wave(0.14f,  35.0f, 0.5f, glm::normalize(vec2(-1.0f, -0.2f))),
-    Wave(0.12f,   8.0f, 2.3f, glm::normalize(vec2(0.9f, 0.4f))),
-    Wave(0.10f,  28.0f, 1.0f, glm::normalize(vec2(-0.3f, -1.0f))),
-    Wave(0.09f,  20.0f, 1.3f, glm::normalize(vec2(0.1f, 1.0f))),
-    Wave(0.08f,   6.0f, 2.8f, glm::normalize(vec2(-0.7f, 0.7f))),
-    Wave(0.07f,  14.0f, 1.9f, glm::normalize(vec2(0.5f, -0.9f))),
-    Wave(0.05f,  40.0f, 0.7f, glm::normalize(vec2(-0.9f, 0.0f))),
-    Wave(0.04f,  10.0f, 2.4f, glm::normalize(vec2(0.8f, 0.2f))),
-    Wave(0.035f,  5.5f, 3.2f, glm::normalize(vec2(-0.4f, -1.0f))),
-    Wave(0.03f,  18.0f, 1.5f, glm::normalize(vec2( 0.2f,  1.0f))),
-    Wave(0.025f,  9.0f, 2.6f, glm::normalize(vec2(-0.6f,  0.8f))),
-    Wave(0.02f,   4.0f, 3.5f, glm::normalize(vec2( 0.7f, -0.4f))),
-    Wave(0.018f,  3.2f, 3.8f, glm::normalize(vec2(-0.3f,  0.9f)))
+    Wave(0.22f,  25.0f, 1.0f, vec2( 1.0f, 0.0f)),
+    Wave(0.19f,  16.0f, 1.5f, vec2(-0.5f, 0.8f)),
+    Wave(0.16f,  12.0f, 1.8f, vec2(0.3f, -1.0f)),
+    Wave(0.14f,  35.0f, 0.5f, vec2(-1.0f, -0.2f)),
+    Wave(0.12f,   8.0f, 2.3f, vec2(0.9f, 0.4f)),
+    Wave(0.10f,  28.0f, 1.0f, vec2(-0.3f, -1.0f)),
+    Wave(0.09f,  20.0f, 1.3f, vec2(0.1f, 1.0f)),
+    Wave(0.08f,   6.0f, 2.8f, vec2(-0.7f, 0.7f)),
+    Wave(0.07f,  14.0f, 1.9f, vec2(0.5f, -0.9f)),
+    Wave(0.05f,  40.0f, 0.7f, vec2(-0.9f, 0.0f)),
+    Wave(0.04f,  10.0f, 2.4f, vec2(0.8f, 0.2f)),
+    Wave(0.035f,  5.5f, 3.2f, vec2(-0.4f, -1.0f)),
+    Wave(0.03f,  18.0f, 1.5f, vec2( 0.2f,  1.0f)),
+    Wave(0.025f,  9.0f, 2.6f, vec2(-0.6f,  0.8f)),
+    Wave(0.02f,   4.0f, 3.5f, vec2( 0.7f, -0.4f)),
+    Wave(0.018f,  3.2f, 3.8f, vec2(-0.3f,  0.9f))
 };

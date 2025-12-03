@@ -1,9 +1,14 @@
 #include "renderable.h"
 #include "lights/light_system.h"
 #include "mesh/mesh.h"
+#include <cassert>
 
 Renderable::Renderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_count)
-    : mesh(mesh), shader(shader), max_model_cnt(max_count)
+    : mesh(mesh)
+    , shader(shader)
+    , max_model_cnt(max_count)
+    , has_transparent(false)
+    , to_remove_cnt(0)
 {
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
@@ -12,14 +17,17 @@ Renderable::Renderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_co
 
     Vertex::setup_vertix_attributes();
 
-    setup_instance_buffer(max_count);    
+    setup_instance_buffer(max_count);
     models.reserve(max_count);
+    is_infs.reserve(max_count);
     this->has_transparent = mesh->has_transparent;
 }
 
-void Renderable::add_model(const mat4& model) {
+void Renderable::add_model(const mat4& model, bool is_inf) {
     assert(models.size() != max_model_cnt);
     models.push_back(model);
+    is_infs.push_back(is_inf);
+    to_remove_cnt += !is_inf;
 }
 
 void Renderable::setup_instance_buffer(u32 max_count) {
@@ -40,11 +48,15 @@ void Renderable::setup_instance_buffer(u32 max_count) {
     glBindVertexArray(0);
 }
 
-void Renderable::render_single(LightSystem& light, mat4 model) {
-    shader->use();
+void Renderable::set_up_uniform() const {
     shader->setUniform("useTexture", mesh->is_tex);
     shader->setUniform("materialColor", mesh->color);
     shader->setUniform("isBumpMap", mesh->has_bump);
+}
+
+void Renderable::render_single(LightSystem& light, mat4 model) {
+    shader->use();
+    set_up_uniform();
     light.apply(*shader);
     
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -69,12 +81,11 @@ void Renderable::render_single(LightSystem& light, mat4 model) {
     glActiveTexture(GL_TEXTURE0);
 }
 
-void Renderable::render(LightSystem& light) const {
+void Renderable::render(LightSystem& light, f32 t) const {
     if (models.empty()) return;
     shader->use();
-    shader->setUniform("useTexture", mesh->is_tex);
-    shader->setUniform("materialColor", mesh->color);
-    shader->setUniform("isBumpMap", mesh->has_bump);
+    set_up_uniform();
+    shader->setUniform("time", t);
     light.apply(*shader);
     
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -98,4 +109,34 @@ void Renderable::render(LightSystem& light) const {
 
     glBindVertexArray(0);
     glActiveTexture(GL_TEXTURE0);
+}
+
+void Renderable::clean_one_frame_models() {
+    if (!to_remove_cnt) return;
+    u32 org = models.size();
+    for (u32 i=0; i<models.size(); ) {
+        if (is_infs[i]) {
+            i++;
+            continue;
+        }
+        models[i] = models.back();
+        models.pop_back();
+        is_infs[i] = is_infs.back();
+        is_infs.pop_back();
+    }
+    dassert(to_remove_cnt == org-models.size());
+    to_remove_cnt = 0;
+}
+
+FishRenderable::FishRenderable(const Mesh* mesh, const ppgso::Shader* shader, u32 max_count)
+    : Renderable(mesh, shader, max_count) {}
+
+
+void FishRenderable::render(LightSystem& light, f32 t) const {
+    printf("Fish render called\n");
+    shader->use();
+    shader->setUniform("isFishAnimation", true);
+
+    Renderable::render(light, t);
+    shader->setUniform("isFishAnimation", false);
 }

@@ -19,9 +19,10 @@ public:
     virtual ~Object() = default;
     Object(Object&& other) noexcept;
 
-    virtual void update(f32 dt);
     static mat4 create_model(vec3 pos, vec3 rotation, vec3 scale);
     void add_child(std::unique_ptr<Object> child);
+    virtual void update(f32 dt);
+    virtual void render(const ppgso::Shader&, ToRender&) = 0;
 protected:
     Object* parent = nullptr;
     std::vector<std::unique_ptr<Object>> childs;

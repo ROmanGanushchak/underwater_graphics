@@ -17,6 +17,10 @@
 #include "lights/light_system.h"
 #include "types.h"
 
+#include "objects/mushtree.h"
+#include "objects/fish.h"
+#include "objects/fish_group.h"
+
 class Scene {
 public:
     Scene();
@@ -35,4 +39,7 @@ private:
     LightSystem light_system;
     Mesh bump_test;
     WaterSurface wsurface;
+    MushTree tree;
+    Fish fish;
+    FishGroup fish_group;
 };

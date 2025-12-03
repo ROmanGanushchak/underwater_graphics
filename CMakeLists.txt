@@ -136,6 +136,7 @@ set(SRC_SOURCES STATIC
   src/mesh/renderable.cpp
   src/objects/object.cpp
   src/objects/sky_box.cpp
+  src/objects/fish_group.cpp
   src/lights/light_source.cpp
   src/lights/light_system.cpp
   src/lights/directional_light.cpp

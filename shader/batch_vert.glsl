@@ -16,11 +16,34 @@ out mat3 TBN;
 
 uniform mat4 view;
 uniform mat4 projection;
+uniform float time;
 uniform bool isBumpMap;
+uniform bool isFishAnimation;
 
 void main() {
     mat4 model = mat4(model1, model2, model3, model4);
-    vec4 worldPos = model * vec4(aPos, 1.0);
+
+    vec3 pos = aPos;
+    if (isFishAnimation) {
+        float fishLength = 0.05;
+        float waveStrength = 0.2;
+        float waveFrequency = 2.0;
+        float waveLength = fishLength;
+
+        float localX = pos.x;
+
+        // Map from [-fishLength/2 .. +fishLength/2] to [0 .. 1]
+        float t = clamp((localX + fishLength * 0.5) / fishLength, 0.0, 1.0);
+
+        float factor = 1.0 - t;
+        float phase = t * 6.28318 + time * waveFrequency;
+
+        float offset = sin(phase) * waveStrength * factor;
+        pos.x += offset;
+    }
+
+    vec4 worldPos = model * vec4(pos, 1.0);
+
     FragPos = worldPos.xyz;
     gl_Position = projection * view * worldPos;
     
