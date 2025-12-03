@@ -1,17 +1,7 @@
 #pragma once
-#include "glm/detail/func_geometric.hpp"
-#include "mesh/renderable.h"
-#include "object.h"
-#include "fish.h"
-#include "objects/object.h"
-#include "shader.h"
-#include "types.h"
-#include <memory>
 #include <random>
-#include <shaders/batch_vert_glsl.h>
-#include <shaders/first_uv_frag_glsl.h>
-
-vec3 rotation_from_direction(const vec3& dir);
+#include "object.h"
+#include "types.h"
 
 class FishGroup : public Object {
 public:

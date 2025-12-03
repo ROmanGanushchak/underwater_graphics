@@ -7,8 +7,12 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtx/spline.hpp>
 
+#include "mesh/renderable.h"
 #include "fish_group.h"
+#include "fish.h"
 #include "types.h"
+
+vec3 rotation_from_direction(const vec3& dir);
 
 FishGroup::FishGroup(u32 count, vec3 size) 
     : Object(nullptr)
@@ -16,7 +20,7 @@ FishGroup::FishGroup(u32 count, vec3 size)
     , speed(2)
     , cur_rot_time(1)
     , rotation_time(1)
-    , start_dir(1, 0, 0)
+    , start_dir(0, 0, 1)
     , tar_dir(1, 0, 0)
     , y_lims(-10+size.y/2,0-size.y/2)
 {

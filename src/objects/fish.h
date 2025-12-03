@@ -1,10 +1,10 @@
 #pragma once
+#include <memory>
 #include "mesh/renderable.h"
 #include "object.h"
 #include "mesh/model.h"
 #include "mesh/model_mapper.h"
 #include "types.h"
-#include <memory>
 
 class Fish : public Object {
 private:

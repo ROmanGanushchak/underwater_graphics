@@ -110,7 +110,7 @@ void Scene::render(const Camera& camera) {
     auto q = Renderable(&bump_test, &batch_shader, 1);
     q.render_single(light_system, mat4(1));
 
-    std::vector<Renderable*> transparents;
+    std::vector<RenderableI*> transparents;
     for (auto& r : rs) {
         if (r.second->has_transparent)
             transparents.push_back(r.second.get());
