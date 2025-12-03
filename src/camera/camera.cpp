@@ -36,6 +36,10 @@ void Camera::handle_move(f32 dt) {
         position -= glm::normalize(glm::cross(front, up)) * speed * dt;
     if (keyboard[GLFW_KEY_D] == GLFW_PRESS || keyboard[GLFW_KEY_D] == GLFW_REPEAT)
         position += glm::normalize(glm::cross(front, up)) * speed * dt;
+    if (keyboard[GLFW_KEY_SPACE] == GLFW_PRESS || keyboard[GLFW_KEY_D] == GLFW_REPEAT)
+        position += vec3{0.0f, speed, 0.0f} * dt;
+    if (keyboard[GLFW_KEY_LEFT_SHIFT] == GLFW_PRESS || keyboard[GLFW_KEY_D] == GLFW_REPEAT)
+        position -= vec3{0.0f, speed, 0.0f} * dt;
 }
 
 vec3 Camera::get_direction(f32 yaw, f32 pitch) {

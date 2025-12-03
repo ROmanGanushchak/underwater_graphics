@@ -46,6 +46,8 @@ public:
         glfwSetWindowUserPointer(window, camera.get());
         glfwSetCursorPosCallback(window, on_mouse_move);
         toggle_cursor();
+
+        init_post_processing();
     }
 
     static void on_mouse_move(GLFWwindow* window, f64 xpos, f64 ypos) {
@@ -97,6 +99,67 @@ private:
     void toggle_cursor() {
         glfwSetInputMode(window, GLFW_CURSOR,
             cursor_lock ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+    }
+
+    void init_post_processing() {
+        u32 post_fbo = 0, post_tex = 0, post_rbo = 0;
+
+        glGenFramebuffers(1, &post_fbo);
+        glBindFramebuffer(GL_FRAMEBUFFER, post_fbo);
+
+        glGenTextures(1, &post_tex);
+        glBindTexture(GL_TEXTURE_2D, post_tex);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, WIDTH, HEIGHT, 0, GL_RGB, GL_UNSIGNED_BYTE, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, post_tex, 0);
+
+        GLenum drawBuffers[1] = { GL_COLOR_ATTACHMENT0 };
+        glDrawBuffers(1, drawBuffers);
+
+        glGenRenderbuffers(1, &post_rbo);
+        glBindRenderbuffer(GL_RENDERBUFFER, post_rbo);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, WIDTH, HEIGHT);
+        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, post_rbo);
+
+        
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+
+        camera->post_fbo = post_fbo;
+        camera->post_rbo = post_rbo;
+        camera->post_tex = post_tex;
+
+        u32 quad_vao = 0, quad_vbo = 0;
+        float quadVertices[] = {
+            // pos     // uv
+            -1.0f, -1.0f,  0.0f, 0.0f,
+            1.0f, -1.0f,  1.0f, 0.0f,
+            1.0f,  1.0f,  1.0f, 1.0f,
+            -1.0f, -1.0f,  0.0f, 0.0f,
+            1.0f,  1.0f,  1.0f, 1.0f,
+            -1.0f,  1.0f,  0.0f, 1.0f
+        };
+
+        glGenVertexArrays(1, &quad_vao);
+        glGenBuffers(1, &quad_vbo);
+        glBindVertexArray(quad_vao);
+
+        glBindBuffer(GL_ARRAY_BUFFER, quad_vbo);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(quadVertices), quadVertices, GL_STATIC_DRAW);
+
+        glEnableVertexAttribArray(0);
+        glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+
+        glEnableVertexAttribArray(1);
+        glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+
+        glBindVertexArray(0);
+
+        camera->quad_vao = quad_vao;
+        camera->quad_vbo = quad_vbo;
     }
 };
 

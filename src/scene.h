@@ -8,6 +8,8 @@
 #include <shaders/batch_vert_glsl.h>
 #include <shaders/depth_frag_glsl.h>
 #include <shaders/depth_vert_glsl.h>
+#include <shaders/post_shader_vert_glsl.h>
+#include <shaders/post_shader_frag_glsl.h>
 
 #include "camera/camera.h"
 #include "terrain/terrain.h"
@@ -38,6 +40,7 @@ private:
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
     ppgso::Shader batch_shader = {batch_vert_glsl, first_uv_frag_glsl};
     ppgso::Shader depth_shader = {depth_vert_glsl, depth_frag_glsl};
+    ppgso::Shader post_shader = {post_shader_vert_glsl, post_shader_frag_glsl};
     std::vector<Cyclop> cyclops;
     TerrainMesh terrain;
     Axis axis;
