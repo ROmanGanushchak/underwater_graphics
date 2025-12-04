@@ -16,17 +16,14 @@ void Particle::update(f32 dt) {
 
     f32 f_archimedes = (position.y <= water_level) * (ro * -grav * volume);
 
-    f32 f_drag = (position.y <= water_level) * -drag_coef * speed.y * abs(speed.y);
+    vec3 f_drag = (position.y <= water_level) * -drag_coef * speed * length(speed);
 
-    f32 accel_y = (f_g + f_archimedes + f_drag) / mass;
+    vec3 accel = (vec3{0.0f, f_g + f_archimedes, 0.0f} + f_drag) / mass;
 
-    speed.y += accel_y * dt;
+    speed += accel * dt;
 
     if (speed.y < terminal_vel) speed.y = terminal_vel;
     if (speed.y > -terminal_vel)  speed.y = -terminal_vel;
-
-    speed.x *= 0.99f;
-    speed.z *= 0.99f;
 
     position += speed * dt;
 
