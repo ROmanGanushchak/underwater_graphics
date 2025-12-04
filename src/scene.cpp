@@ -85,6 +85,8 @@ Scene::Scene()
 void Scene::update(Camera& camera, f32 dt) {
     f64 time = glfwGetTime();
     wsurface.update(time);
+
+    particle_test.update(dt);
 }
 
 void Scene::render(const Camera& camera) {

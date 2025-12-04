@@ -19,6 +19,7 @@
 #include "objects/sky_box.h"
 #include "water/surface.h"
 #include "lights/light_system.h"
+#include "particles/particle_system.h"
 #include "types.h"
 
 class Scene {
@@ -34,8 +35,8 @@ public:
     }
 
 private:
-    static Scene* s_current_scene;  // Static pointer for callback
-    void render_depth_pass(const mat4& lightSpaceMatrix);  // Helper method
+    static Scene* s_current_scene;
+    void render_depth_pass(const mat4& lightSpaceMatrix);
     ppgso::Shader axis_shader = {axis_vert_glsl, axis_frag_glsl};
     ppgso::Shader backpack_shader = {first_uv_vert_glsl, first_uv_frag_glsl};
     ppgso::Shader batch_shader = {batch_vert_glsl, first_uv_frag_glsl};
@@ -52,4 +53,6 @@ private:
     WaterSurface wsurface;
     Mesh bump_test1;
     Mesh bump_test2;
+
+    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", vec3{0.0f, 20.0f, 0.0f}, vec3{0.0f, -1.0f, 0.0f}, 0.0f, 3.0f, 3.0f};
 };
