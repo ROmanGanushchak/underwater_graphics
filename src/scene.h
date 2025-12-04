@@ -61,5 +61,5 @@ private:
     Mesh bump_test1;
     Mesh bump_test2;
 
-    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", vec3{0.0f, 20.0f, 0.0f}, vec3{0.0f, -1.0f, 0.0f}, 0.0f, 3.0f, 3.0f};
+    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", vec3{0.0f, -10.0f, 0.0f}, vec3{0.0f, 1.0f, 0.0f}, 15.0f, 60.0f, 10.0f};
 };

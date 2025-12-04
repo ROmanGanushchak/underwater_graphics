@@ -144,6 +144,7 @@ void Scene::render(const Camera& camera) {
     backpack_shader.setUniform("useTexture", true);
     backpack_shader.setUniform("materialColor", mat4(1));
     backpack_shader.setUniform("model", mat4(1));
+        
     
     light_system.apply(backpack_shader);
     terrain.render(backpack_shader);
@@ -154,6 +155,7 @@ void Scene::render(const Camera& camera) {
     batch_shader.setUniform("isFishAnimation", false);
     fish_group.render(batch_shader, rs);
 
+
     auto q = Renderable(&bump_test, &batch_shader, 1);
     q.render_single(light_system, mat4(1));
 
@@ -162,6 +164,10 @@ void Scene::render(const Camera& camera) {
 
     q = Renderable(&bump_test2, &batch_shader, 1);
     q.render_single(light_system, mat4(1));
+
+
+    particle_test.render(batch_shader, rs);
+
 
     std::vector<RenderableI*> transparents;
     for (auto& r : rs) {
