@@ -19,13 +19,11 @@ void SpotLight::set_direction(vec3 dir) { direction = glm::normalize(dir); }
 void SpotLight::render_shadow_map(i32 light_index, void (*render_callback)(const mat4&)) {
     if (!casts_shadows || light_index >= shadow_map.size()) return;
 
-    // Perspective projection matching spotlight cone
     float near_plane = 0.1f;
     float far_plane = shadow_far_plane;
     
-    // Calculate FOV from outer cutoff angle
     float cutoff_degrees = glm::degrees(acos(cutoff));
-    float fov = cutoff_degrees * 2.0f * 1.1f; // Add margin
+    float fov = cutoff_degrees * 2.0f * 1.1f;
     
     mat4 lightProjection = glm::perspective(glm::radians(fov), 1.0f, 
                                             near_plane, far_plane);
@@ -43,10 +41,9 @@ void SpotLight::render_shadow_map(i32 light_index, void (*render_callback)(const
     glDrawBuffer(GL_NONE);
     glReadBuffer(GL_NONE);
 
-    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-        // Log error - framebuffer is not complete
-        return;
-    }
+    glEnable(GL_DEPTH_TEST);
+    glDepthFunc(GL_LESS);
+    glDepthMask(GL_TRUE);
 
     glClear(GL_DEPTH_BUFFER_BIT);
     

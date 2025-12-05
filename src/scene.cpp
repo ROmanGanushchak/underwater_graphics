@@ -14,10 +14,10 @@ Scene::Scene()
     , terrain(1, -120, 120)
     , fish_group(10, vec3(4, 4, 4))
 {
-    // light_system.add_light(new SpotLight{{-3.110998f, 5.482985f, 3.004086f}, {1.0f, 0.0f, 0.0f}, {-0.474693f, 0.751840f, 0.457605f,}, 1.0f, 45.0f, 30.0f});
+    light_system.add_light(new SpotLight{{2.796281f, 9.919679f, -31.698034f}, {1.0f, 0.0f, 0.0f}, {-0.675223f, 0.555568f, -0.485199f}, 1.0f, 45.0f, 30.0f});
     // light_system.add_light(new LightSource{{1.698452f, 9.264010f, -34.224136f}, {1.0f, 0.0f, 0.0f}, 1.0f, 45.0f});
     light_system.add_light(new DirectionalLight{vec3{0.0f},vec3{1.0f}, {0.0f, -1.0f, -0.5f}, 1.0f, 250.0f});
-    // cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
+    cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
 
     cyclops.emplace_back();
     cyclops.back().position = vec3(10, 0, 10);
@@ -122,10 +122,6 @@ void Scene::render(const Camera& camera) {
     glClearColor(.1f, .1f, .1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    glViewport(0, 0, 912, 628);
-    
-    glClearColor(.1f,.1f,.1f,1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LESS);
     glDisable(GL_CULL_FACE);

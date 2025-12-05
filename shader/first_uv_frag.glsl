@@ -76,23 +76,16 @@ void main() {
         else if (i == 23) closestDepth = texture(shadowMap[23], projCoords.xy).r;
 
         float shadow = 0.0;
-        if (castsShadows[i] &&
+        if (lightType[i] != 0 &&
+            castsShadows[i] &&
             projCoords.x >= 0.0 && projCoords.x <= 1.0 &&
             projCoords.y >= 0.0 && projCoords.y <= 1.0 &&
             projCoords.z <= 1.0)
         {
-            vec2 texelSize = 1.0 / textureSize(shadowMap[0], 0);
+            vec2 texelSize = 1.0 / vec2(4096.0, 4096.0);
             float currentDepth = projCoords.z;
             
-            for(int x = -1; x <= 1; ++x)
-            {
-                for(int y = -1; y <= 1; ++y)
-                {
-                    float pcfDepth = closestDepth;
-                    shadow += currentDepth - 0.005 > pcfDepth ? 1.0 : 0.0;
-                }
-            }
-            shadow /= 9.0;
+            shadow = (currentDepth - 0.005 > closestDepth) ? 1.0 : 0.0;
         }
 
         vec3 diffuse = vec3(0.0);

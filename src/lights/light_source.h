@@ -38,4 +38,6 @@ public:
     void cleanup_shadow_map();
 
     virtual void set_direction(vec3 dir) {};
+
+    void togget_shadow_cast() { casts_shadows = !casts_shadows; }
 };
