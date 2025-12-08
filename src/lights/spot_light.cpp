@@ -29,7 +29,13 @@ void SpotLight::render_shadow_map(i32 light_index, void (*render_callback)(const
                                             near_plane, far_plane);
     
     vec3 target = position + direction;
-    mat4 lightView = glm::lookAt(position, target, vec3(0.0f, 1.0f, 0.0f));
+
+    vec3 up = vec3(0.0f, 1.0f, 0.0f);
+    if (abs(direction.y) > 0.99f) {
+        up = vec3(1.0f, 0.0f, 0.0f);
+    }
+
+    mat4 lightView = glm::lookAt(position, target, up);
     
     light_space_matrix[light_index] = lightProjection * lightView;
     
