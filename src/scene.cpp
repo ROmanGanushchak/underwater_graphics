@@ -213,6 +213,8 @@ void Scene::render(const Camera& camera) {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glClear(GL_COLOR_BUFFER_BIT);
 
+    post_shader.use();
+    
     post_shader.setUniform("is_underwater", camera.position.y <= camera.water_level);
     
     f32 blur_str = 2.25f;
@@ -223,9 +225,10 @@ void Scene::render(const Camera& camera) {
     post_shader.setUniform("offset_x", offsetX);
     post_shader.setUniform("offset_y", offsetY);
 
-    
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, camera.depth_tex);
+    post_shader.setUniform("depthTex", 1);
 
-    post_shader.use();
     glBindVertexArray(camera.quad_vao);
     glDisable(GL_DEPTH_TEST);
 

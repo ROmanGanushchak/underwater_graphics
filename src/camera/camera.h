@@ -24,6 +24,8 @@ public:
     u32 post_rbo = 0;
     u32 post_tex = 0;
 
+    u32 depth_tex = 0;
+
     u32 quad_vao = 0;
     u32 quad_vbo = 0;
 

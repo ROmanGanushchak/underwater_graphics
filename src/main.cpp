@@ -102,7 +102,7 @@ private:
     }
 
     void init_post_processing() {
-        u32 post_fbo = 0, post_tex = 0, post_rbo = 0;
+        u32 post_fbo = 0, post_tex = 0, post_rbo = 0, depth_tex = 0;
 
         glGenFramebuffers(1, &post_fbo);
         glBindFramebuffer(GL_FRAMEBUFFER, post_fbo);
@@ -116,14 +116,22 @@ private:
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, post_tex, 0);
+        
+        
+        glGenTextures(1, &depth_tex);
+        glBindTexture(GL_TEXTURE_2D, depth_tex);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, WIDTH, HEIGHT, 0,
+                    GL_DEPTH_COMPONENT, GL_FLOAT, nullptr);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth_tex, 0);
 
         GLenum drawBuffers[1] = { GL_COLOR_ATTACHMENT0 };
         glDrawBuffers(1, drawBuffers);
 
-        glGenRenderbuffers(1, &post_rbo);
-        glBindRenderbuffer(GL_RENDERBUFFER, post_rbo);
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, WIDTH, HEIGHT);
-        glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, post_rbo);
 
         
         glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -131,6 +139,7 @@ private:
         camera->post_fbo = post_fbo;
         camera->post_rbo = post_rbo;
         camera->post_tex = post_tex;
+        camera->depth_tex = depth_tex;
 
         u32 quad_vao = 0, quad_vbo = 0;
         float quadVertices[] = {
