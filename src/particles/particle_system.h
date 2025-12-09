@@ -71,14 +71,13 @@ public:
         }
 
         for (auto& p : active_particles) {
-            for (size_t j = 0; j < collider_vec.size(); j++ ){
-                const CollisionPlane& pl = collider_vec[j];
+            for (const auto& pl : collider_vec) {
+                if (!aabb_overlap_sphere(pl.aabb, p->position, p->radius)) continue;
 
-                f32 dist = glm::dot(pl.normal, p->position) + pl.d;
-                vec3 hitPoint = p->position - dist * pl.normal;
-                
-                if (fabs(dist) <= p->radius && pl.is_colliding(hitPoint)) {
-                    collide_particle(*p, pl.normal, dist); 
+                glm::vec3 contactPoint, contactNormal;
+                float penetration;
+                if (sphere_plane_pan_col(pl, p->position, p->radius, contactPoint, contactNormal, penetration)) {
+                    resolve_sphere_particle_col(p->position, p->speed, p->radius, contactNormal, penetration, pl.restitution);
                 }
             }
         }
@@ -109,9 +108,14 @@ public:
     void add_collision_plane (const CollisionPlane& pl) { collider_vec.push_back(pl); }
 
 
-    void collide_particle(Particle& p, vec3 normal, f32 dist) {
-        p.position -= (dist - p.radius) * normal;
+    void resolve_sphere_particle_col(vec3& pos, vec3& vel, f32 radius, const vec3& contact_normal, f32 penetration, f32 restitution) {
+        pos += contact_normal * (penetration + 1e-4f);
 
-        p.speed = glm::reflect(p.speed, normal);
+        f32 vn = glm::dot(vel, contact_normal);
+        if (vn < 0.0f) {
+            vel = vel - (1.0f + restitution) * vn * contact_normal;
+        }
+
+        if (glm::dot(vel, vel) < 1e-6f) vel = vec3(0.0f);
     }
 };

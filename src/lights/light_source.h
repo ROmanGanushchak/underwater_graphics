@@ -10,9 +10,9 @@ private:
     f32 strength;
     
 protected:
-    const unsigned int SHADOW_WIDTH = 4096;
-    const unsigned int SHADOW_HEIGHT = 4096;
-    float shadow_far_plane = 500.0f;
+    const u32 SHADOW_WIDTH = 4096;
+    const u32 SHADOW_HEIGHT = 4096;
+    f32 shadow_far_plane = 500.0f;
     
 public:
     vec3 position;

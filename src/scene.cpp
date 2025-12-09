@@ -77,7 +77,7 @@ Scene::Scene()
     };
 
     Vertex v2[4] = {verts2[0],verts2[1],verts2[2],verts2[3]};
-    particle_test.add_collision_plane(CollisionPlane{v2});
+    particle_test.add_collision_plane(CollisionPlane{v2, 0.5f});
 
     bump_test2 = Mesh(
         verts2,
