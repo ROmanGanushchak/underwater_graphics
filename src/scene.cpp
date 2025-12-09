@@ -67,12 +67,18 @@ Scene::Scene()
         indices,
         {diffuse, normal}
     );
+
+    vec3 tilted_norm = glm::normalize(vec3{1.0f, 1.0f, 0.0f});
     std::vector<Vertex> verts2 = {
-        Vertex({-1.0f, 2.0f, 1.0f}, norm, {0,1}),
-        Vertex({ -1.0f, 2.0f, -1.0f}, norm, {0,0}),
-        Vertex({ 1.0f, 2.0f,  -1.0f}, norm, {1,0}),
-        Vertex({1.0f, 2.0f,  1.0f}, norm, {1,1}),
+        Vertex({0.0f, -5.0f, 1.0f}, tilted_norm, {0,1}),
+        Vertex({0.0f, -5.0f, -1.0f}, tilted_norm, {0,0}),
+        Vertex({2.0f, -7.0f, -1.0f}, tilted_norm, {1,0}),
+        Vertex({2.0f, -7.0f, 1.0f}, tilted_norm, {1,1}),
     };
+
+    Vertex v2[4] = {verts2[0],verts2[1],verts2[2],verts2[3]};
+    particle_test.add_collision_plane(CollisionPlane{v2});
+
     bump_test2 = Mesh(
         verts2,
         indices,

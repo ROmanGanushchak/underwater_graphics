@@ -1,6 +1,8 @@
 #pragma once
 
 #include "particle.h"
+#include "collision_plane.h"
+
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/rotate_vector.hpp>
@@ -21,6 +23,8 @@ private:
     f32 time_elapsed = 0.0f;
 
     std::vector<std::unique_ptr<Particle>> active_particles;
+
+    std::vector<CollisionPlane> collider_vec;
 public:
     ParticleSystem(const std::string& model_name, vec3 start, vec3 dir, f32 spread, f32 lifetime, f32 vel_start)
         : particle_model_name(model_name),
@@ -65,6 +69,20 @@ public:
                 i++;
             }
         }
+
+        for (auto& p : active_particles) {
+            for (size_t j = 0; j < collider_vec.size(); j++ ){
+                const CollisionPlane& pl = collider_vec[j];
+
+                f32 dist = glm::dot(pl.normal, p->position) + pl.d;
+                vec3 hitPoint = p->position - dist * pl.normal;
+                
+                if (fabs(dist) <= p->radius && pl.is_colliding(hitPoint)) {
+                    collide_particle(*p, pl.normal, dist); 
+                }
+            }
+        }
+
     }
 
     void render(const ppgso::Shader& shader, ToRender& rs) {
@@ -85,5 +103,15 @@ public:
         if (glm::length(axis) < 0.001f) axis = vec3(0, 1, 0);
 
         return glm::rotate(v, angle, axis);
+    }
+
+
+    void add_collision_plane (const CollisionPlane& pl) { collider_vec.push_back(pl); }
+
+
+    void collide_particle(Particle& p, vec3 normal, f32 dist) {
+        p.position -= (dist - p.radius) * normal;
+
+        p.speed = glm::reflect(p.speed, normal);
     }
 };
