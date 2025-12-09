@@ -19,17 +19,23 @@ void SpotLight::set_direction(vec3 dir) { direction = glm::normalize(dir); }
 void SpotLight::render_shadow_map(i32 light_index, void (*render_callback)(const mat4&)) {
     if (!casts_shadows || light_index >= shadow_map.size()) return;
 
-    float near_plane = 0.1f;
-    float far_plane = shadow_far_plane;
+    f32 near_plane = 0.1f;
+    f32 far_plane = shadow_far_plane;
     
-    float cutoff_degrees = glm::degrees(acos(cutoff));
-    float fov = cutoff_degrees * 2.0f * 1.1f;
+    f32 cutoff_degrees = glm::degrees(acos(cutoff));
+    f32 fov = cutoff_degrees * 2.0f * 1.1f;
     
     mat4 lightProjection = glm::perspective(glm::radians(fov), 1.0f, 
                                             near_plane, far_plane);
     
     vec3 target = position + direction;
-    mat4 lightView = glm::lookAt(position, target, vec3(0.0f, 1.0f, 0.0f));
+
+    vec3 up = vec3(0.0f, 1.0f, 0.0f);
+    if (abs(direction.y) > 0.99f) {
+        up = vec3(1.0f, 0.0f, 0.0f);
+    }
+
+    mat4 lightView = glm::lookAt(position, target, up);
     
     light_space_matrix[light_index] = lightProjection * lightView;
     

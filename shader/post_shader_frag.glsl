@@ -9,14 +9,32 @@ uniform bool is_underwater;
 uniform float offset_x;
 uniform float offset_y;
 
+uniform sampler2D depthTex;
 
 float cornerVignette(vec2 uv) {
     vec2 center = vec2(0.5, 0.5);
-    float dist = distance(uv, center);
-    float inner_radius = 0.2;
-    float outer_radius = 0.75;
-    return smoothstep(outer_radius, inner_radius, dist);
+
+    vec2 d = uv - center;
+    float dist2 = dot(d, d);
+
+    float radius = 0.55;
+    float softness = 0.25;
+
+    float v = pow(clamp((radius - dist2) / softness, 0.0, 1.0), 3.0);
+
+    float asym = 1.0 + 0.03 * sin(uv.y * 30.0);
+
+    return v * asym;
 }
+
+
+float linearDepth(float d) {
+    float z = d * 2.0 - 1.0;
+    float near = 0.1;
+    float far = 100.0;
+    return (2.0 * near * far) / (far + near - z * (far - near));
+}
+
 
 void main() {
     vec4 temp = texture(screenTex, TexCoord);
@@ -56,6 +74,23 @@ void main() {
     }
 
     vec3 water_filter = vec3(0.0, 0.0, 0.3);
+
+    vec3 fogColor;
+    float fogStart = 40.0;
+    float fogEnd   = 90.0;
+
+    if (is_underwater) {
+        fogColor = vec3(0.25, 0.75, 0.95); // Underwater fog color
+        fogStart /= 2;
+        fogEnd /= 2;
+    } else {
+        fogColor = vec3(0.8, 0.85, 0.9); // Base fog color
+    }
+
+    float d = linearDepth(texture(depthTex, TexCoord).r);
+    float f = clamp((d - fogStart) / (fogEnd - fogStart), 0.0, 1.0);
+
+    result = mix(result, fogColor, f);
 
     FragColor = vec4(result + float(is_underwater) * water_filter, 1.0);
 }

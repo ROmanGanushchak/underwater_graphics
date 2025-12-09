@@ -24,6 +24,8 @@ public:
     u32 post_rbo = 0;
     u32 post_tex = 0;
 
+    u32 depth_tex = 0;
+
     u32 quad_vao = 0;
     u32 quad_vbo = 0;
 
@@ -48,4 +50,5 @@ public:
     void handle_move(f32 dt);
 
     vec3 get_front() const { return front; }
+    vec3 get_up() const { return up; }
 };

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "particle.h"
+#include "collision_plane.h"
+
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/rotate_vector.hpp>
@@ -21,6 +23,8 @@ private:
     f32 time_elapsed = 0.0f;
 
     std::vector<std::unique_ptr<Particle>> active_particles;
+
+    std::vector<CollisionPlane> collider_vec;
 public:
     ParticleSystem(const std::string& model_name, vec3 start, vec3 dir, f32 spread, f32 lifetime, f32 vel_start)
         : particle_model_name(model_name),
@@ -65,6 +69,19 @@ public:
                 i++;
             }
         }
+
+        for (auto& p : active_particles) {
+            for (const auto& pl : collider_vec) {
+                if (!aabb_overlap_sphere(pl.aabb, p->position, p->radius)) continue;
+
+                glm::vec3 contactPoint, contactNormal;
+                float penetration;
+                if (sphere_plane_pan_col(pl, p->position, p->radius, contactPoint, contactNormal, penetration)) {
+                    resolve_sphere_particle_col(p->position, p->speed, p->radius, contactNormal, penetration, pl.restitution);
+                }
+            }
+        }
+
     }
 
     void render(const ppgso::Shader& shader, ToRender& rs) {
@@ -85,5 +102,20 @@ public:
         if (glm::length(axis) < 0.001f) axis = vec3(0, 1, 0);
 
         return glm::rotate(v, angle, axis);
+    }
+
+
+    void add_collision_plane (const CollisionPlane& pl) { collider_vec.push_back(pl); }
+
+
+    void resolve_sphere_particle_col(vec3& pos, vec3& vel, f32 radius, const vec3& contact_normal, f32 penetration, f32 restitution) {
+        pos += contact_normal * (penetration + 1e-4f);
+
+        f32 vn = glm::dot(vel, contact_normal);
+        if (vn < 0.0f) {
+            vel = vel - (1.0f + restitution) * vn * contact_normal;
+        }
+
+        if (glm::dot(vel, vel) < 1e-6f) vel = vec3(0.0f);
     }
 };

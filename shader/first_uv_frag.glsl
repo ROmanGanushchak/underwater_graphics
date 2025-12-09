@@ -19,7 +19,9 @@ uniform int lightType[MAX_LIGHTS]; // 0 for point light, 1 for directional, 2 fo
 uniform float spotInnerCutoff[MAX_LIGHTS]; // in radians or cos(angle)
 uniform float spotOuterCutoff[MAX_LIGHTS]; // radians or cos()
 uniform int numLights;
-
+uniform vec3 viewPos;
+uniform float materialShininess;
+uniform float materialSpecStr;
 
 // Shadow uniforms
 uniform sampler2D shadowMap[MAX_LIGHTS];
@@ -39,6 +41,8 @@ void main() {
         : normalize(Normal);
 
     vec3 result = vec3(0.0);
+
+    vec3 viewDir = normalize(viewPos - FragPos);
 
     for (int i = 0; i < numLights && i < MAX_LIGHTS; ++i) {
 
@@ -89,6 +93,7 @@ void main() {
         }
 
         vec3 diffuse = vec3(0.0);
+        vec3 specular = vec3(0.0);
 
         if (lightType[i] == 0) {
             vec3 lightDir = normalize(lightPos[i] - FragPos);
@@ -99,10 +104,18 @@ void main() {
 
             diffuse = diff * lightColor[i] * lightStrength[i] * attenuation;
 
+            vec3 halfwayDir = normalize(lightDir + viewDir);
+            float spec = pow(max(dot(norm, halfwayDir), 0.0), materialShininess);
+            specular = materialSpecStr * spec * lightColor[i] * lightStrength[i] * attenuation;
+
         } else if (lightType[i] == 1) {
             vec3 lightDir = normalize(-lightSourceDir[i]);
             float diff = max(dot(norm, lightDir), 0.0);
             diffuse = diff * lightColor[i] * lightStrength[i];
+
+            vec3 halfwayDir = normalize(lightDir + viewDir);
+            float spec = pow(max(dot(norm, halfwayDir), 0.0), materialShininess);
+            specular = materialSpecStr * spec * lightColor[i] * lightStrength[i];
 
         }
         else if (lightType[i] == 2) {
@@ -121,10 +134,17 @@ void main() {
             float attenuation = clamp(1.0 - distance / lightDistance[i], 0.0, 1.0);
 
             diffuse = diff * lightColor[i] * lightStrength[i] * attenuation * intensity;
+
+            vec3 lightDir = -fragDirNorm;
+            vec3 halfwayDir = normalize(lightDir + viewDir);
+            float spec = pow(max(dot(norm, halfwayDir), 0.0), materialShininess);
+            specular = materialSpecStr * spec * lightColor[i] * lightStrength[i] * attenuation * intensity;
         }
 
         diffuse *= (1.0 - shadow);
-        result += diffuse;
+        specular *= (1.0 - shadow);
+        
+        result += diffuse + specular;
     }
     
     result += vec3(0.1);

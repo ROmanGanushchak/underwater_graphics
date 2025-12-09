@@ -14,6 +14,9 @@ public:
     f32 remaining_lifetime;
     f32 grav = -9.8f;
     vec3 speed;
+
+    f32 radius = 0.3f;
+
     Particle(std::string model_name, f32 lifetime)
         : Object(nullptr),
         m(ModelMapper::get(model_name)),

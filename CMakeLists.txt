@@ -145,6 +145,8 @@ set(SRC_SOURCES STATIC
   src/lights/spot_light.cpp
   src/scene.cpp
   src/particles/particle.cpp
+  src/particles/collision_plane.cpp
+  src/particles/bounding_box.cpp
 )
 add_library(src STATIC 
     ${SRC_SOURCES}
