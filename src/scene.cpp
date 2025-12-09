@@ -14,10 +14,10 @@ Scene::Scene()
     , terrain(1, -120, 120)
     , fish_group(10, vec3(4, 4, 4))
 {
-    light_system.add_light(new SpotLight{{2.796281f, 9.919679f, -31.698034f}, {1.0f, 0.0f, 0.0f}, {-0.675223f, 0.555568f, -0.485199f}, 1.0f, 45.0f, 30.0f});
+    light_system.add_light(new SpotLight{{2.593609f, -15.226972f, -16.461208f}, {1.0f, 0.0f, 0.0f}, {-0.684982f, 0.504527f, 0.525597f}, 1.0f, 45.0f, 30.0f});
     // light_system.add_light(new LightSource{{1.698452f, 9.264010f, -34.224136f}, {1.0f, 0.0f, 0.0f}, 1.0f, 45.0f});
     light_system.add_light(new DirectionalLight{vec3{0.0f},vec3{1.0f}, {0.0f, -1.0f, -0.5f}, 1.0f, 250.0f});
-    cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
+    cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
 
     cyclops.emplace_back();
     cyclops.back().position = vec3(10, 0, 10);
@@ -107,7 +107,9 @@ void Scene::update(Camera& camera, f32 dt) {
 void Scene::render(const Camera& camera) {
     f64 time = glfwGetTime();
     if (light_system.light_map.find(cam_light_index) != light_system.light_map.end()){
-        light_system.light_map.at(cam_light_index)->position = camera.position;
+        vec3 right_offset = glm::normalize(glm::cross(camera.get_front(), camera.get_up())) * 0.5f;
+        vec3 forward_offset = camera.get_front() * 0.3f;
+        light_system.light_map.at(cam_light_index)->position = camera.position + right_offset + forward_offset;
         light_system.light_map.at(cam_light_index)->set_direction(-glm::normalize(camera.get_front()));
         // auto pos = camera.position;
         // auto dir = glm::normalize(camera.get_front());
@@ -146,6 +148,9 @@ void Scene::render(const Camera& camera) {
     backpack_shader.setUniform("useTexture", true);
     backpack_shader.setUniform("materialColor", mat4(1));
     backpack_shader.setUniform("model", mat4(1));
+    backpack_shader.setUniform("viewPos", camera.position);
+    backpack_shader.setUniform("materialShininess", 32.0f);
+    backpack_shader.setUniform("materialSpecStr", 0.5f);
         
     
     light_system.apply(backpack_shader);

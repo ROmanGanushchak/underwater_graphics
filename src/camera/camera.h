@@ -50,4 +50,5 @@ public:
     void handle_move(f32 dt);
 
     vec3 get_front() const { return front; }
+    vec3 get_up() const { return up; }
 };
