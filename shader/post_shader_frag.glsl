@@ -19,9 +19,9 @@ float cornerVignette(vec2 uv) {
 }
 
 void main() {
-
-    vec3 result = texture(screenTex, TexCoord).rgb;
-    
+    vec4 temp = texture(screenTex, TexCoord);
+    vec3 result = temp.rgb;
+    float alpha = temp.a;
 
     if (is_underwater) {
         float kernel[25] = float[](

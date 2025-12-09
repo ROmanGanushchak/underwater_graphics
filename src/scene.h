@@ -56,7 +56,6 @@ private:
     Mesh bump_test;
     WaterSurface wsurface;
     MushTree tree;
-    Fish fish;
     FishGroup fish_group;
     Mesh bump_test1;
     Mesh bump_test2;

@@ -20,9 +20,9 @@
 		- na mapovanie okolitého prostredia na povrch objektu (tzv. Environment Mapping)
 			{could be used for water reflection or distant objects on the horizon}
 - [6b] Animované objekty
-	- (2b) Procedurálna animácia
+	- (2b) Procedurálna animácia [!Done]
 		- Simulácia komplexného správania/rozhodovania sa objektu (logické vetvenie, cyklus, uzavretá metóda s parametrami)
-	- (3b) Animácia na základe dát uložených v kľúčových snímkoch a interpolácie
+	- (3b) Animácia na základe dát uložených v kľúčových snímkoch a interpolácie [!Done]
 		- Kľúčový snímok je reprezentovaný samostatnou dátovou štruktúrou, ktorá uchováva transformácie objektu (min. pozícia a natočenie) v čase
 	- (1b) Animácia riadená komplexnými animačnými krivkami pre plynulý pohyb (lineárna interpolácia a smoothstep funkcia nestačí) {it is extension of 2. animation}
 - [7b] Simulácia, časticový systém {physics}

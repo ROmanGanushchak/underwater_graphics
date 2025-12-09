@@ -12,7 +12,7 @@ Scene::Scene()
     : skybox({"skybox/nx.png", "skybox/px.png", "skybox/py.png", "skybox/ny.png", "skybox/nz.png", "skybox/pz.png"})
     , wsurface({-120.0, 120.0}, {-120.0, 120.0}, 0.5)
     , terrain(1, -120, 120)
-    , fish_group(10, vec3(4, 4, 4))
+    , fish_group(10, vec3(4, 4, 4), 1)
 {
     light_system.add_light(new SpotLight{{2.796281f, 9.919679f, -31.698034f}, {1.0f, 0.0f, 0.0f}, {-0.675223f, 0.555568f, -0.485199f}, 1.0f, 45.0f, 30.0f});
     // light_system.add_light(new LightSource{{1.698452f, 9.264010f, -34.224136f}, {1.0f, 0.0f, 0.0f}, 1.0f, 45.0f});
@@ -22,12 +22,6 @@ Scene::Scene()
     cyclops.emplace_back();
     cyclops.back().position = vec3(10, 0, 10);
     cyclops.back().update(0);
-    cyclops.back().render(batch_shader, rs);
-
-
-    // cyclops.emplace_back();
-    // cyclops.back().position = vec3(20, 0, 10);
-    // cyclops.back().update(0);
     // cyclops.back().render(batch_shader, rs);
 
     vec3 norm(0, 1, 0);
@@ -82,10 +76,7 @@ Scene::Scene()
     
     wsurface.set_waves(waves);
 
-    // tree.render(batch_shader, rs);
-    fish.render(batch_shader, rs);
-
-    fish_group.position = vec3(-10, 3, -10);
+    fish_group.position = vec3(-1, -4, -1);
     fish_group.update(0);
 }
 
@@ -93,6 +84,7 @@ void Scene::update(Camera& camera, f32 dt) {
     f64 time = glfwGetTime();
     wsurface.update(time);
     
+    fish_group.set_camera_position(camera.position);
     fish_group.update(dt);
 
     particle_test.update(dt);
@@ -109,7 +101,7 @@ void Scene::render(const Camera& camera) {
     }
 
     for (auto& r : rs) {
-        r.second->clean_one_frame_models();
+        r.second.clean_one_frame_models();
     }
     // one-time renders have to go after clean
     
@@ -165,12 +157,12 @@ void Scene::render(const Camera& camera) {
     particle_test.render(batch_shader, rs);
 
 
-    std::vector<RenderableI*> transparents;
+    std::vector<Renderable*> transparents;
     for (auto& r : rs) {
-        if (r.second->has_transparent)
-            transparents.push_back(r.second.get());
+        if (r.second.has_transparent)
+            transparents.push_back(&r.second);
         else 
-            r.second->render(light_system, (f32)time);
+            r.second.render(light_system);
     }
 
     // all non-transparent object rendered
@@ -186,9 +178,9 @@ void Scene::render(const Camera& camera) {
 
     struct TransparentItem {
         mat4 model;
-        RenderableI* renderable;
+        Renderable* renderable;
         f32 dist;
-        TransparentItem(const mat4& model, RenderableI* r, f32 dist)
+        TransparentItem(const mat4& model, Renderable* r, f32 dist)
             : model(model), renderable(r), dist(dist) {}
     };
 
@@ -208,8 +200,6 @@ void Scene::render(const Camera& camera) {
 	glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 
-
-    
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glClear(GL_COLOR_BUFFER_BIT);
 
@@ -222,8 +212,6 @@ void Scene::render(const Camera& camera) {
     
     post_shader.setUniform("offset_x", offsetX);
     post_shader.setUniform("offset_y", offsetY);
-
-    
 
     post_shader.use();
     glBindVertexArray(camera.quad_vao);
@@ -248,9 +236,10 @@ void Scene::render_depth_pass(const mat4& lightSpaceMatrix) {
     bump_test.render_depth_only(depth_shader);
     
     for (auto& r : rs) {
-        for (const mat4& model : r.second->models) {
+        if (r.second.has_transparent) continue;
+        for (const mat4& model : r.second.models) {
             depth_shader.setUniform("model", model);
-            r.second->mesh->render_depth_only(depth_shader);
+            r.second.mesh->render_depth_only(depth_shader);
         }
     }
 }
