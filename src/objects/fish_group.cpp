@@ -1,6 +1,6 @@
 #include <random>
 #define GLM_ENABLE_EXPERIMENTAL
-#include "glm/detail/func_geometric.hpp"
+#include <glm/geometric.hpp>
 #include <glm/gtx/compatibility.hpp>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/epsilon.hpp>
