@@ -79,16 +79,19 @@ void main() {
     float fogStart = 40.0;
     float fogEnd   = 90.0;
 
+    float d = 0;
+    float f = 0;
+
     if (is_underwater) {
-        fogColor = vec3(0.25, 0.75, 0.95); // Underwater fog color
+        fogColor = vec3(0.25, 0.75, 0.95);
         fogStart /= 2;
         fogEnd /= 2;
-    } else {
-        fogColor = vec3(0.8, 0.85, 0.9); // Base fog color
+
+        d = linearDepth(texture(depthTex, TexCoord).r);
+        f = clamp((d - fogStart) / (fogEnd - fogStart), 0.0, 1.0);
     }
 
-    float d = linearDepth(texture(depthTex, TexCoord).r);
-    float f = clamp((d - fogStart) / (fogEnd - fogStart), 0.0, 1.0);
+
 
     result = mix(result, fogColor, f);
 

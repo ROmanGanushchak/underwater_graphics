@@ -10,7 +10,7 @@ class Geyser : public Object {
 private:
     Model* m;
 public:
-    Geyser(vec3 pos) : Object(nullptr), m(ModelMapper::get("geyser/geyser.glb")) {
+    Geyser(vec3 pos) : Object(nullptr), m(ModelMapper::get("geyser/scene.gltf")) {
         scale = {0.05, 0.05, 0.05};
         u32 transparents = 0;
         for (auto& m : m->meshes) {

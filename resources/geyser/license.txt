@@ -1,0 +1,11 @@
+Model Information:
+* title:	Geyser
+* source:	https://sketchfab.com/3d-models/geyser-48c36d2916a74b919eb3e9e5cc3fde04
+* author:	Yiğit Uslu (https://sketchfab.com/Lxmoso)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Geyser" (https://sketchfab.com/3d-models/geyser-48c36d2916a74b919eb3e9e5cc3fde04) by Yiğit Uslu (https://sketchfab.com/Lxmoso) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
