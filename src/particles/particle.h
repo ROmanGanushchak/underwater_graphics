@@ -22,7 +22,7 @@ public:
         m(ModelMapper::get(model_name)),
         remaining_lifetime(lifetime) 
     {
-        scale = vec3{0.5f};
+        scale = vec3{1.5f};
         Object::update(0);
     }
 

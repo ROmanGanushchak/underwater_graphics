@@ -4,6 +4,7 @@
 #include "objects/object.h"
 #include "shader.h"
 #include "terrain.h"
+#include "particles/particle_system.h"
 #include <memory>
 #include <vector>
 
