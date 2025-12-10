@@ -36,6 +36,14 @@ Surface Surface::create(Object* parent) {
         s.add_child(std::move(p));
     }
 
+    auto geyser = std::make_unique<MObject>("geyser/geyser.glb", &s);
+    vec3 geyset_pos(10, 0, 10);
+    geyset_pos.y = s.hm.get_height(geyset_pos.x, geyset_pos.z);
+    geyser->position = geyset_pos;
+    geyser->scale = vec3(0.2, 0.2, 0.2);
+    geyser->update(0);
+    s.add_child(std::move(geyser));
+
     return s;
 }
 
@@ -75,7 +83,7 @@ std::vector<std::unique_ptr<Object>> Surface::generate_trees(const std::vector<v
                 continue;
             placed.push_back(pos);
 
-            auto tree = std::make_unique<MOject>("bigmushroom_tree/scene.gltf", this);
+            auto tree = std::make_unique<MObject>("bigmushroom_tree/scene.gltf", this);
             f32 y = hm.get_height(x, z) - 4;
             tree->position = vec3(x, y, z);
             vec3 rot = tree->rotation;
@@ -116,7 +124,7 @@ std::vector<std::unique_ptr<Object>> Surface::generate_plants(const std::vector<
                 continue;
             placed.push_back(pos);
 
-            auto p = std::make_unique<MOject>("marine_plant/scene.gltf", this);
+            auto p = std::make_unique<MObject>("marine_plant/scene.gltf", this);
             f32 y = hm.get_height(x, z);
             p->position = vec3(x, y, z);
             vec3 rot = p->rotation;

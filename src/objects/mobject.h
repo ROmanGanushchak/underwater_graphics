@@ -6,11 +6,11 @@
 #include "mesh/model_mapper.h"
 #include "mesh/renderable.h"
 
-class MOject : public Object {
+class MObject : public Object {
 private:
     Model* m;
 public:
-    MOject(const std::string& s, Object* parent=nullptr) : Object(parent), m(ModelMapper::get(s)) {
+    MObject(const std::string& s, Object* parent=nullptr) : Object(parent), m(ModelMapper::get(s)) {
         Object::update(0);
     }
 

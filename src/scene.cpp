@@ -4,7 +4,7 @@
 #include "mesh/mesh.h"
 #include "objects/fish_group.h"
 #include "water/surface.h"
-#include "objects/geyser.h"
+#include <cstddef>
 
 extern const std::vector<Wave> waves;
 
@@ -168,10 +168,7 @@ void Scene::render(const Camera& camera) {
     q = Renderable(&bump_test2, &batch_shader, 1);
     q.render_single(light_system, mat4(1));
 
-
-    geyser.render(batch_shader, rs);
     particle_test.render(batch_shader, rs);
-
 
     std::vector<Renderable*> transparents;
     for (auto& r : rs) {
@@ -242,7 +239,6 @@ void Scene::render(const Camera& camera) {
     glBindTexture(GL_TEXTURE_2D, camera.post_tex);
 
     glDrawArrays(GL_TRIANGLES, 0, 6);
-
 }
 
 Scene* Scene::s_current_scene = nullptr;

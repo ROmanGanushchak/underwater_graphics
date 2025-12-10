@@ -46,10 +46,10 @@ public:
         std::vector<Texture*> textures;
         Texture* t1 = Texture::mapper.get("concrete/Concrete012_1K-JPG_Color.jpg");
         t1->type = TextureType::DIFFUSE;
-        // Texture* t2 = Texture::mapper.get("concrete/Concrete012_1K-JPG_NormalGL.jpg");
-        // t1->type = TextureType::NORMAL;
+        Texture* t2 = Texture::mapper.get("concrete/Concrete012_1K-JPG_NormalGL.jpg");
+        t1->type = TextureType::NORMAL;
         textures.emplace_back(t1);
-        // textures.emplace_back(t2);
+        textures.emplace_back(t2);
 
         t.mesh = Mesh(std::move(tx), std::move(idxs), std::move(textures));
         return {std::move(t), std::move(height_map)};
