@@ -15,14 +15,14 @@ public:
     f32 grav = -9.8f;
     vec3 speed;
 
-    f32 radius = 0.15f;
+    f32 radius = 0.15f*3;
 
     Particle(std::string model_name, f32 lifetime)
         : Object(nullptr),
         m(ModelMapper::get(model_name)),
         remaining_lifetime(lifetime) 
     {
-        scale = vec3{0.5f};
+        scale = vec3{1.5f};
         Object::update(0);
     }
 

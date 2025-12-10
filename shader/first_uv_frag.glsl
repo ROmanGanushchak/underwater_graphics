@@ -147,7 +147,7 @@ void main() {
         result += diffuse + specular;
     }
     
-    result += vec3(0.1);
+    result += vec3(0.2);
     
     vec3 tex;
     float finalAlpha = materialColor.a;

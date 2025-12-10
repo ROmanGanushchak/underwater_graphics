@@ -4,7 +4,6 @@
 #include "mesh/mesh.h"
 #include "objects/fish_group.h"
 #include "water/surface.h"
-#include <cstddef>
 
 extern const std::vector<Wave> waves;
 
@@ -20,7 +19,7 @@ Scene::Scene()
     cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
 
     cyclops.emplace_back();
-    cyclops.back().position = vec3(10, 0, 10);
+    cyclops.back().position = vec3(10, 0.7, 10);
     cyclops.back().update(0);
     cyclops.back().render(batch_shader, rs);
 
@@ -45,29 +44,12 @@ Scene::Scene()
     diffuse->type = TextureType::DIFFUSE;
     Texture *normal = Texture::mapper.get("concrete/Concrete012_1K-JPG_NormalGL.jpg");
     normal->type = TextureType::NORMAL;
-    bump_test = Mesh(
-        verts,
-        indices,
-        {diffuse, normal}
-    );
-    std::vector<Vertex> verts1 = {
-        Vertex({-1.0f, 10.0f, 1.0f}, norm, {0,1}),
-        Vertex({ -1.0f, 10.0f, -1.0f}, norm, {0,0}),
-        Vertex({ 1.0f, 10.0f,  -1.0f}, norm, {1,0}),
-        Vertex({1.0f, 10.0f,  1.0f}, norm, {1,1}),
-    };
-    bump_test1 = Mesh(
-        verts1,
-        indices,
-        {diffuse, normal}
-    );
-
     vec3 tilted_norm = glm::normalize(vec3{1.0f, 1.0f, 0.0f});
     std::vector<Vertex> verts2 = {
-        Vertex({0.0f, -5.0f, 1.0f}, tilted_norm, {0,1}),
-        Vertex({0.0f, -5.0f, -1.0f}, tilted_norm, {0,0}),
-        Vertex({2.0f, -7.0f, -1.0f}, tilted_norm, {1,0}),
-        Vertex({2.0f, -7.0f, 1.0f}, tilted_norm, {1,1}),
+        Vertex({9.0f, -50.0f, 9.0f}, tilted_norm, {0,1}),
+        Vertex({9.0f, -50.0f, 11.0f}, tilted_norm, {0,0}),
+        Vertex({11.0f, -52.0f, 9.0f}, tilted_norm, {1,0}),
+        Vertex({11.0f, -52.0f, 11.0f}, tilted_norm, {1,1}),
     };
 
     Vertex v2[4] = {verts2[0],verts2[1],verts2[2],verts2[3]};

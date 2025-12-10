@@ -36,9 +36,10 @@ Surface Surface::create(Object* parent) {
         s.add_child(std::move(p));
     }
 
-    auto geyser = std::make_unique<MObject>("geyser/geyser.glb", &s);
+    auto geyser = std::make_unique<MObject>("geyser/scene.gltf", &s);
     vec3 geyset_pos(10, 0, 10);
     geyset_pos.y = s.hm.get_height(geyset_pos.x, geyset_pos.z);
+    printf("Geyser loc position: %f %f %f\n", geyset_pos.x, geyset_pos.y, geyset_pos.z);
     geyser->position = geyset_pos;
     geyser->scale = vec3(0.2, 0.2, 0.2);
     geyser->update(0);

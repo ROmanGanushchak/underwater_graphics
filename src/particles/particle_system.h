@@ -18,12 +18,12 @@ private:
     vec3 direction;
     f32 spread_radius;
     f32 start_velocity;
-
+    
     f32 spawn_interval = 1.5f;
     f32 time_elapsed = 0.0f;
-
+    
     std::vector<std::unique_ptr<Particle>> active_particles;
-
+    
     std::vector<CollisionPlane> collider_vec;
 public:
     ParticleSystem(const std::string& model_name, vec3 start, vec3 dir, f32 spread, f32 lifetime, f32 vel_start)
@@ -55,7 +55,7 @@ public:
     void update(f32 dt) {
         time_elapsed += dt;
         if (time_elapsed >= spawn_interval) {
-            for(i32 i = 0; i<18; i++){
+            for(i32 i = 0; i<2; i++){
                 createParticle();
             }
             time_elapsed -= spawn_interval;
