@@ -4,6 +4,7 @@
 #include "mesh/mesh.h"
 #include "objects/fish_group.h"
 #include "water/surface.h"
+#include "objects/geyser.h"
 
 extern const std::vector<Wave> waves;
 
@@ -68,6 +69,7 @@ Scene::Scene()
         Vertex({2.0f, -7.0f, -1.0f}, tilted_norm, {1,0}),
         Vertex({2.0f, -7.0f, 1.0f}, tilted_norm, {1,1}),
     };
+
 
     Vertex v2[4] = {verts2[0],verts2[1],verts2[2],verts2[3]};
     particle_test.add_collision_plane(CollisionPlane{v2, 0.5f});
@@ -167,6 +169,7 @@ void Scene::render(const Camera& camera) {
     q.render_single(light_system, mat4(1));
 
 
+    geyser.render(batch_shader, rs);
     particle_test.render(batch_shader, rs);
 
 
