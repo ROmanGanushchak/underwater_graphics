@@ -12,7 +12,7 @@
 #include <shaders/post_shader_frag_glsl.h>
 
 #include "camera/camera.h"
-#include "terrain/terrain.h"
+#include "terrain/surface.h"
 #include "mesh/renderable.h"
 #include "objects/axis.h"
 #include "objects/cyclop.h"
@@ -22,7 +22,6 @@
 #include "particles/particle_system.h"
 #include "types.h"
 
-#include "objects/mushtree.h"
 #include "objects/fish.h"
 #include "objects/fish_group.h"
 
@@ -47,7 +46,7 @@ private:
     ppgso::Shader depth_shader = {depth_vert_glsl, depth_frag_glsl};
     ppgso::Shader post_shader = {post_shader_vert_glsl, post_shader_frag_glsl};
     std::vector<Cyclop> cyclops;
-    TerrainMesh terrain;
+    Surface surface;
     Axis axis;
     SkyBox skybox;
     ToRender rs;
@@ -55,7 +54,6 @@ private:
     LightSystem light_system;
     Mesh bump_test;
     WaterSurface wsurface;
-    MushTree tree;
     FishGroup fish_group;
     Mesh bump_test1;
     Mesh bump_test2;

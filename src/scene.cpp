@@ -5,13 +5,12 @@
 #include "objects/fish_group.h"
 #include "water/surface.h"
 
-
 extern const std::vector<Wave> waves;
 
 Scene::Scene()
     : skybox({"skybox/nx.png", "skybox/px.png", "skybox/py.png", "skybox/ny.png", "skybox/nz.png", "skybox/pz.png"})
-    , wsurface({-120.0, 120.0}, {-120.0, 120.0}, 0.5)
-    , terrain(1, -120, 120)
+    , wsurface({-240.0, 240.0}, {-240.0, 240.0}, 1)
+    , surface(Surface::create(nullptr))
     , fish_group(10, vec3(4, 4, 4), 1)
 {
     light_system.add_light(new SpotLight{{2.593609f, -15.226972f, -16.461208f}, {1.0f, 0.0f, 0.0f}, {-0.684982f, 0.504527f, 0.525597f}, 1.0f, 45.0f, 30.0f});
@@ -84,6 +83,9 @@ Scene::Scene()
 
     fish_group.position = vec3(-1, -4, -1);
     fish_group.update(0);
+
+    surface.position = vec3(0, -30, 0);
+    surface.update(0);
 }
 
 void Scene::update(Camera& camera, f32 dt) {
@@ -145,13 +147,14 @@ void Scene::render(const Camera& camera) {
     backpack_shader.setUniform("materialSpecStr", 0.5f);
     
     light_system.apply(backpack_shader);
-    terrain.render(backpack_shader);
 
     batch_shader.use();
     batch_shader.setUniform("view", camera.viewMatrix);
     batch_shader.setUniform("projection", camera.projectionMatrix);
     batch_shader.setUniform("isFishAnimation", false);
     fish_group.render(batch_shader, rs);
+    surface.render(batch_shader, rs);
+    // terrain.render(batch_shader, rs);
 
 
     auto q = Renderable(&bump_test, &batch_shader, 1);
@@ -243,9 +246,6 @@ Scene* Scene::s_current_scene = nullptr;
 void Scene::render_depth_pass(const mat4& lightSpaceMatrix) {
     depth_shader.use();
     depth_shader.setUniform("lightSpaceMatrix", lightSpaceMatrix);
-    
-    depth_shader.setUniform("model", mat4(1));
-    terrain.render_depth_only(depth_shader);
     
     depth_shader.setUniform("model", mat4(1));
     bump_test.render_depth_only(depth_shader);

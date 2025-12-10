@@ -24,7 +24,7 @@ FishGroup::FishGroup(u32 count, vec3 size, u32 seed)
     , rotation_time(1)
     , start_dir(0, 0, 1)
     , tar_dir(1, 0, 0)
-    , y_lims(std::min(-10+size.y/2, -1-size.y/2),-1-size.y/2)
+    , y_lims(std::min(-20+size.y/2, -1-size.y/2),-1-size.y/2)
     , is_avoiding(false)
     , speed(0)
 {

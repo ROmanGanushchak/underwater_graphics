@@ -14,7 +14,7 @@ protected:
     vec3 up = vec3(0, 1, 0);
     vec3 get_direction(f32 yaw, f32 pitch);
 public:
-    f32 water_level = 0.0f;
+    f32 water_level = -100.0f;
     static const f32 PROJECTION_NONE;
     i32 keyboard[1024] = {};
     mat4 viewMatrix{1.0f};

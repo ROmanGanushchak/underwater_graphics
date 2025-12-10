@@ -1,7 +1,7 @@
 - [9b] 3D objekty
 	- (2b) Objekty ako unikátne 3D polygonálne modely {just some 3d object} [!Done]
 	- (2b) Unikátne mapovanie textúr pomocou UV koordinátov na 3D objekt [!Done]
-	- (2b) Efektívne inštancovanie 3D objektu: zobrazenie aspoň 5000 inštancií za použitia OpenGL inštancovania [!Done](needs testing on smaller objects)
+	- (2b) Efektívne inštancovanie 3D objektu: zobrazenie aspoň 5000 inštancií za použitia OpenGL inštancovania [!Done]
 	- (2b) Priesvitné objekty {transparent objects} [Almost Done]
 		- Správne vykreslenie priesvitných a nepriesvitných objektov v jednej
 			scéne - napr. usporiadať priesvitné objekty a vykreslovať ich od

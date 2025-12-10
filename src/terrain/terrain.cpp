@@ -20,7 +20,7 @@ f32 get_height(f32 x, f32 y, f32 max_height, f32 seed) {
     return n;
 }
 
-void generate(
+HeightMap generate(
     std::vector<Vertex>& tx,
     std::vector<u32>& idxs,
     f32 freq, 
@@ -73,6 +73,8 @@ void generate(
     }
 
     std::vector<vec3> acc(tx.size(), vec3(0));
+    std::vector<vec3> tan_acc(tx.size(), vec3(0));
+    std::vector<vec3> bitan_acc(tx.size(), vec3(0));
     for (u32 i=0; i<idxs.size(); i+=3) {
         u32 i0 = idxs[i], i1 = idxs[i+1], i2 = idxs[i+2];
         vec3 n = glm::normalize(glm::cross(
@@ -82,11 +84,76 @@ void generate(
         acc[i0] += n;
         acc[i1] += n;
         acc[i2] += n;
+
+        // tangent / bitangent
+        const vec3& v0 = tx[i0].pos;
+        const vec3& v1 = tx[i1].pos;
+        const vec3& v2 = tx[i2].pos;
+        const vec2& uv0 = tx[i0].uv;
+        const vec2& uv1 = tx[i1].uv;
+        const vec2& uv2 = tx[i2].uv;
+        vec3 edge1 = v1 - v0;
+        vec3 edge2 = v2 - v0;
+        vec2 deltaUV1 = uv1 - uv0;
+        vec2 deltaUV2 = uv2 - uv0;
+
+        f32 f = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y);
+        vec3 tangent = f * (deltaUV2.y * edge1 - deltaUV1.y * edge2);
+        vec3 bitangent = f * (-deltaUV2.x * edge1 + deltaUV1.x * edge2);
+
+        tan_acc[i0] += tangent; tan_acc[i1] += tangent; tan_acc[i2] += tangent;
+        bitan_acc[i0] += bitangent; bitan_acc[i1] += bitangent; bitan_acc[i2] += bitangent;
     }
 
     for (u32 i=0; i<acc.size(); i++) {
         tx[i].norm = glm::normalize(acc[i]);
-        // f32 slope = glm::dot(n, vec3(0,1,0));
-        // tx[i].slope = slope;
+        tx[i].tan = glm::normalize(tan_acc[i]);
+        tx[i].bitan = glm::normalize(bitan_acc[i]);
     }
+
+    std::vector<std::vector<vec3>> norms(rows, std::vector<vec3>(cols));
+    for (u32 i=0; i<rows; i++) {
+        for (u32 j=0; j<cols; j++) {
+            norms[i][j] = tx[i * cols + j].norm;
+        }
+    }
+
+    return HeightMap(std::move(heights), std::move(norms), min, max, step);
+}
+
+HeightMap::HeightMap(std::vector<std::vector<f32>> hs, std::vector<std::vector<vec3>> norms, f32 min, f32 max, f32 step)
+    : heights(std::move(hs)), normals(std::move(norms)), min(min), max(max), step(step) {}
+
+f32 HeightMap::get_height(f32 x, f32 y) const {
+    f32 fx = (x - min) / step;
+    f32 fy = (y - min) / step;
+    u32 ix = glm::clamp((int)fx, 0, (int)heights.size()-2);
+    u32 iy = glm::clamp((int)fy, 0, (int)heights[0].size()-2);
+    f32 dx = fx - ix;
+    f32 dy = fy - iy;
+
+    f32 h00 = heights[ix][iy];
+    f32 h10 = heights[ix+1][iy];
+    f32 h01 = heights[ix][iy+1];
+    f32 h11 = heights[ix+1][iy+1];
+
+    return h00*(1-dx)*(1-dy) + h10*dx*(1-dy) + h01*(1-dx)*dy + h11*dx*dy;
+}
+
+vec3 HeightMap::get_normal(f32 x, f32 y) const {
+    f32 fx = (x - min) / step;
+    f32 fy = (y - min) / step;
+    u32 ix = glm::clamp((int)fx, 0, (int)normals.size()-2);
+    u32 iy = glm::clamp((int)fy, 0, (int)normals[0].size()-2);
+    f32 dx = fx - ix;
+    f32 dy = fy - iy;
+
+    const vec3& n00 = normals[ix][iy];
+    const vec3& n10 = normals[ix+1][iy];
+    const vec3& n01 = normals[ix][iy+1];
+    const vec3& n11 = normals[ix+1][iy+1];
+
+    // bilinear interpolation and normalize
+    vec3 n = n00*(1-dx)*(1-dy) + n10*dx*(1-dy) + n01*(1-dx)*dy + n11*dx*dy;
+    return glm::normalize(n);
 }

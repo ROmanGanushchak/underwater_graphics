@@ -129,6 +129,7 @@ target_include_directories(external INTERFACE
 
 set(SRC_SOURCES STATIC
   src/terrain/terrain.cpp
+  src/terrain/surface.cpp
   src/water/surface.cpp
   src/camera/camera.cpp
   src/mesh/model.cpp
