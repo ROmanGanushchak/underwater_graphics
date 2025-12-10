@@ -23,7 +23,6 @@
 #include "types.h"
 
 #include "objects/fish_group.h"
-#include "objects/mobject.h"
 
 class Scene {
 public:
@@ -59,5 +58,5 @@ private:
     Mesh bump_test2;
     
     vec3 geyser_pos = vec3{-10.0f, -10.0f, 0.0f};
-    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", geyser_pos, vec3{0.0f, 1.0f, 0.0f}, 20.0f, 50.0f, 35.0f};;
+    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", geyser_pos, vec3{0.0f, 1.0f, 0.0f}, 20.0f, 50.0f, 35.0f};
 };

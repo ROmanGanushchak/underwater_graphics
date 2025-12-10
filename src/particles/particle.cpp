@@ -37,7 +37,7 @@ void Particle::render(const ppgso::Shader& shader,ToRender& rs) {
             it->second.add_model(model_matrix, false);
         } else {
             auto r = Renderable(&mesh, &shader, 512);
-            r.add_model(model_matrix);
+            r.add_model(model_matrix, false);
             rs[{&mesh, &shader}] = std::move(r);
         }
     }

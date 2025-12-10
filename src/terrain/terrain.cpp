@@ -74,7 +74,6 @@ HeightMap generate(
 
     std::vector<vec3> acc(tx.size(), vec3(0));
     std::vector<vec3> tan_acc(tx.size(), vec3(0));
-    std::vector<vec3> bitan_acc(tx.size(), vec3(0));
     for (u32 i=0; i<idxs.size(); i+=3) {
         u32 i0 = idxs[i], i1 = idxs[i+1], i2 = idxs[i+2];
         vec3 n = glm::normalize(glm::cross(
@@ -99,16 +98,23 @@ HeightMap generate(
 
         f32 f = 1.0f / (deltaUV1.x * deltaUV2.y - deltaUV2.x * deltaUV1.y);
         vec3 tangent = f * (deltaUV2.y * edge1 - deltaUV1.y * edge2);
-        vec3 bitangent = f * (-deltaUV2.x * edge1 + deltaUV1.x * edge2);
 
         tan_acc[i0] += tangent; tan_acc[i1] += tangent; tan_acc[i2] += tangent;
-        bitan_acc[i0] += bitangent; bitan_acc[i1] += bitangent; bitan_acc[i2] += bitangent;
     }
 
+    bool is_first = true;
     for (u32 i=0; i<acc.size(); i++) {
         tx[i].norm = glm::normalize(acc[i]);
         tx[i].tan = glm::normalize(tan_acc[i]);
-        tx[i].bitan = glm::normalize(bitan_acc[i]);
+        tx[i].bitan = glm::cross(tx[i].norm, tx[i].tan);
+        if (is_first) {
+            printf("vertex: (%f %f %f), (%f %f %f), (%f %f %f)\n", 
+                tx[i].norm.x, tx[i].norm.y, tx[i].norm.z, 
+                tx[i].tan.x, tx[i].tan.y, tx[i].tan.z,
+                tx[i].bitan.x, tx[i].bitan.y, tx[i].bitan.z
+            );
+            is_first = false;
+        }
     }
 
     std::vector<std::vector<vec3>> norms(rows, std::vector<vec3>(cols));

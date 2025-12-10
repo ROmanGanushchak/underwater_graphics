@@ -51,10 +51,10 @@ Scene::Scene()
         {diffuse, normal}
     );
     std::vector<Vertex> verts1 = {
-        Vertex({-1.0f, 1.0f, 1.0f}, norm, {0,1}),
-        Vertex({ -1.0f, 1.0f, -1.0f}, norm, {0,0}),
-        Vertex({ 1.0f, 1.0f,  -1.0f}, norm, {1,0}),
-        Vertex({1.0f, 1.0f,  1.0f}, norm, {1,1}),
+        Vertex({-1.0f, 10.0f, 1.0f}, norm, {0,1}),
+        Vertex({ -1.0f, 10.0f, -1.0f}, norm, {0,0}),
+        Vertex({ 1.0f, 10.0f,  -1.0f}, norm, {1,0}),
+        Vertex({1.0f, 10.0f,  1.0f}, norm, {1,1}),
     };
     bump_test1 = Mesh(
         verts1,
@@ -69,7 +69,6 @@ Scene::Scene()
         Vertex({2.0f, -7.0f, -1.0f}, tilted_norm, {1,0}),
         Vertex({2.0f, -7.0f, 1.0f}, tilted_norm, {1,1}),
     };
-
 
     Vertex v2[4] = {verts2[0],verts2[1],verts2[2],verts2[3]};
     particle_test.add_collision_plane(CollisionPlane{v2, 0.5f});
