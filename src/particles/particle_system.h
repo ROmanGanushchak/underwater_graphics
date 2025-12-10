@@ -19,7 +19,7 @@ private:
     f32 spread_radius;
     f32 start_velocity;
 
-    f32 spawn_interval = 0.5f;
+    f32 spawn_interval = 1.5f;
     f32 time_elapsed = 0.0f;
 
     std::vector<std::unique_ptr<Particle>> active_particles;
@@ -55,7 +55,9 @@ public:
     void update(f32 dt) {
         time_elapsed += dt;
         if (time_elapsed >= spawn_interval) {
-            createParticle();
+            for(i32 i = 0; i<18; i++){
+                createParticle();
+            }
             time_elapsed -= spawn_interval;
         }
 

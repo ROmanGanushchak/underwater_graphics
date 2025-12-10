@@ -22,6 +22,7 @@
 #include "particles/particle_system.h"
 #include "types.h"
 
+#include "objects/geyser.h"
 #include "objects/mushtree.h"
 #include "objects/fish.h"
 #include "objects/fish_group.h"
@@ -59,6 +60,8 @@ private:
     FishGroup fish_group;
     Mesh bump_test1;
     Mesh bump_test2;
-
-    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", vec3{0.0f, -10.0f, 0.0f}, vec3{0.0f, 1.0f, 0.0f}, 35.0f, 60.0f, 15.0f};
+    
+    vec3 geyser_pos = vec3{-10.0f, -10.0f, 0.0f};
+    Geyser geyser{geyser_pos};
+    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", geyser_pos, vec3{0.0f, 1.0f, 0.0f}, 20.0f, 50.0f, 35.0f};;
 };
