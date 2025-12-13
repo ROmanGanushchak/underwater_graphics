@@ -16,6 +16,9 @@ void SpotLight::emit(const ppgso::Shader &shader, GLuint program, i32 i) {
 void SpotLight::set_direction(vec3 dir) { direction = glm::normalize(dir); }
 
 
+vec3 SpotLight::get_direction() { return direction; }
+
+
 void SpotLight::render_shadow_map(i32 light_index, void (*render_callback)(const mat4&)) {
     if (!casts_shadows || light_index >= shadow_map.size()) return;
 

@@ -16,4 +16,5 @@ public:
     void emit(const ppgso::Shader &shader, GLuint program, i32 i) override;
     void render_shadow_map(i32 light_index, void (*render_callback)(const mat4&)) override;
     void set_direction(vec3 dir) override;
+    vec3 get_direction() override;
 };
