@@ -1,5 +1,6 @@
 #include <GLFW/glfw3.h>
 #include "camera.h"
+#include <stdio.h>
 const f32 Camera::PROJECTION_NONE = std::numeric_limits<f32>::min();
 
 void Camera::update_projection(f32 _fov, f32 _ratio, f32 _near, f32 _far) {
@@ -40,6 +41,12 @@ void Camera::handle_move(f32 dt) {
         position += vec3{0.0f, speed, 0.0f} * dt;
     if (keyboard[GLFW_KEY_LEFT_SHIFT] == GLFW_PRESS || keyboard[GLFW_KEY_D] == GLFW_REPEAT)
         position -= vec3{0.0f, speed, 0.0f} * dt;
+    if (keyboard[GLFW_KEY_P] == GLFW_PRESS) {
+        printf("Camera pos: [%.3f, %.3f, %.3f], front: [%.3f, %.3f, %.3f]\n",
+            position.x, position.y, position.z,
+            front.x, front.y, front.z
+        );
+    }
 }
 
 vec3 Camera::get_direction(f32 yaw, f32 pitch) {

@@ -134,6 +134,7 @@ void FishGroup::update(f32 dt) {
     dassert(!glm::any(glm::isnan(cur_dir)));
     rotation = rotation_from_direction(cur_dir);
     position += cur_dir * speed * dt;
+    // printf("fish position: %f %f %f\n", position.x, position.y, position.z);
     cur_rot_time += dt;
     Object::update(dt);
 }

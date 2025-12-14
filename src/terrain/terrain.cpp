@@ -102,19 +102,10 @@ HeightMap generate(
         tan_acc[i0] += tangent; tan_acc[i1] += tangent; tan_acc[i2] += tangent;
     }
 
-    bool is_first = true;
     for (u32 i=0; i<acc.size(); i++) {
         tx[i].norm = glm::normalize(acc[i]);
         tx[i].tan = glm::normalize(tan_acc[i]);
         tx[i].bitan = glm::cross(tx[i].norm, tx[i].tan);
-        if (is_first) {
-            printf("vertex: (%f %f %f), (%f %f %f), (%f %f %f)\n", 
-                tx[i].norm.x, tx[i].norm.y, tx[i].norm.z, 
-                tx[i].tan.x, tx[i].tan.y, tx[i].tan.z,
-                tx[i].bitan.x, tx[i].bitan.y, tx[i].bitan.z
-            );
-            is_first = false;
-        }
     }
 
     std::vector<std::vector<vec3>> norms(rows, std::vector<vec3>(cols));

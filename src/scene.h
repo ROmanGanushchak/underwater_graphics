@@ -58,5 +58,5 @@ private:
     Mesh bump_test2;
     
     vec3 geyser_pos = vec3{10.000000, -30-28.705770, 10.000000};
-    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", geyser_pos, vec3{0.0f, 1.0f, 0.0f}, 20.0f, 50.0f, 35.0f};;
+    ParticleSystem particle_test = ParticleSystem{"test_blender_sphere/sphere.glb", geyser_pos, vec3{0.0f, 1.0f, 0.0f}, 20.0f, 100.0f, 35.0f};;
 };
