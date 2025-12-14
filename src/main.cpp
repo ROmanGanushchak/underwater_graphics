@@ -24,7 +24,7 @@
 #include "scene.h"
 #include "types.h"
 
-const u32 WIDTH = 912, HEIGHT = 628;
+const u32 WIDTH = 1900, HEIGHT = 1060;
 const f64 MAX_FPS = 128;
 const f64 TARGET_FRAME_TIME = 1.0 / MAX_FPS;
 

@@ -105,7 +105,7 @@ void Scene::render(const Camera& camera) {
     s_current_scene = nullptr;
     
     glBindFramebuffer(GL_FRAMEBUFFER, camera.post_fbo);
-    glViewport(0, 0, 912, 628);
+    glViewport(0, 0, 1920, 1080);
     glClearColor(.1f, .1f, .1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -205,8 +205,8 @@ void Scene::render(const Camera& camera) {
     
     f32 blur_str = 2.25f;
 
-    f32 offsetX = blur_str / 912;
-    f32 offsetY = blur_str / 628;
+    f32 offsetX = blur_str / 1920;
+    f32 offsetY = blur_str / 1080;
     
     post_shader.setUniform("offset_x", offsetX);
     post_shader.setUniform("offset_y", offsetY);
