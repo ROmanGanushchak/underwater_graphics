@@ -14,6 +14,9 @@ void DirectionalLight::emit(const ppgso::Shader &shader, GLuint program, i32 i) 
 void DirectionalLight::set_direction(vec3 dir) { direction=dir; }
 
 
+vec3 DirectionalLight::get_direction() { return direction; }
+
+
 void DirectionalLight::render_shadow_map(i32 light_index, void (*render_callback)(const mat4&)) {
     if (!casts_shadows || light_index >= shadow_map.size()) return;
     

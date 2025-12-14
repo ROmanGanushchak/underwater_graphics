@@ -50,6 +50,7 @@ private:
     SkyBox skybox;
     ToRender rs;
     i32 cam_light_index = -1;
+    i32 sun_index = -1;
     LightSystem light_system;
     Mesh bump_test;
     WaterSurface wsurface;

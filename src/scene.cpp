@@ -15,7 +15,7 @@ Scene::Scene()
 {
     light_system.add_light(new SpotLight{{2.593609f, -15.226972f, -16.461208f}, {1.0f, 0.0f, 0.0f}, {-0.684982f, 0.504527f, 0.525597f}, 1.0f, 45.0f, 30.0f});
     // light_system.add_light(new LightSource{{1.698452f, 9.264010f, -34.224136f}, {1.0f, 0.0f, 0.0f}, 1.0f, 45.0f});
-    light_system.add_light(new DirectionalLight{vec3{0.0f},vec3{1.0f}, {0.0f, -1.0f, -0.5f}, 1.0f, 250.0f});
+    sun_index = light_system.add_light(new DirectionalLight{vec3{0.0f},vec3{1.0f}, {0.0f, -1.0f, -0.5f}, 1.0f, 250.0f});
     cam_light_index = light_system.add_light(new SpotLight{{0.0f, 0.0f, 3.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, 1.0f, 10.0f, 30.0f});
 
     cyclops.emplace_back();
@@ -77,6 +77,8 @@ void Scene::update(Camera& camera, f32 dt) {
     
     fish_group.set_camera_position(camera.position);
     fish_group.update(dt);
+
+    light_system.light_map.at(sun_index)->set_direction(light_system.light_map.at(sun_index)->get_direction() + vec3{0.005f} * dt);
 
     particle_test.update(dt);
 }
