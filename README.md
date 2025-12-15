@@ -4,4 +4,4 @@ This project focuses on creating underwater graphics using the **ppgso** library
 
 [Watch the demo video](.video/UnderwaterWorld-Kostiantyn-Hanushchak.mp4)
 
-Developed by [Cherniakov Kostiantyn](https://github.com/NotGeorgeLucas)
+Developed by [Roman Hanushchak](https://github.com/ROmanGanushchak) & [Cherniakov Kostiantyn](https://github.com/NotGeorgeLucas)
