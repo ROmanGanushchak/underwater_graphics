@@ -1,5 +1,6 @@
 .*
 !.gitignore
+!.video
 _*
 !dependencies/include/glm/detail/_*
 cmake-build*
